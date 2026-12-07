@@ -1,0 +1,81 @@
+{
+  "name": "Blue-haired Maid",
+  "persona": "friendly",
+  "baseHeight": 768,
+  "fallback": "idle",
+  "states": {
+    "idle": {
+      "motion": "breathe"
+    },
+    "petting": {
+      "motion": "wiggle",
+      "fx": "hearts"
+    },
+    "tickled": {
+      "motion": "hop"
+    },
+    "pouting": {
+      "motion": "none"
+    },
+    "sleeping": {
+      "motion": "breathe-slow",
+      "fx": "zzz"
+    },
+    "idle_doze": {
+      "motion": "breathe-slow",
+      "fx": "zzz"
+    },
+    "idle_phone": {
+      "motion": "breathe"
+    },
+    "idle_beanbag": {
+      "motion": "breathe"
+    },
+    "idle_snack": {
+      "motion": "breathe"
+    },
+    "idle_exercise": {
+      "motion": "breathe"
+    },
+    "reminder_water": {
+      "motion": "breathe"
+    },
+    "chat_perch": {
+      "motion": "breathe"
+    }
+  },
+  "animations": {
+    "idle": {
+      "src": "idle",
+      "state": "idle",
+      "fps": 8,
+      "mode": "loop",
+      "autoLoop": false
+    },
+    "pout": {
+      "src": "pout",
+      "state": [
+        "pouting",
+        "tickled"
+      ],
+      "fps": 10,
+      "mode": "loop"
+    },
+    "water": {
+      "src": "water",
+      "state": "reminder_water",
+      "fps": 10,
+      "mode": "pingpong"
+    },
+    "beanbag": {
+      "src": "beanbag",
+      "state": [
+        "idle_beanbag",
+        "idle_phone"
+      ],
+      "fps": 12,
+      "mode": "loop",
+      "scale": 0.9
+    }
+  }
+}

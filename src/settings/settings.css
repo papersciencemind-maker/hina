@@ -1,0 +1,278 @@
+.settings {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  background: #f6f8fd;
+  color: #23304a;
+  font-family: system-ui, "Noto Sans", "Noto Sans CJK JP", sans-serif;
+  font-size: 14px;
+}
+.settings nav {
+  width: 190px;
+  padding: 12px;
+  background: #2f5fb3;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.settings nav h1 {
+  font-family: "Patrick Hand", sans-serif;
+  color: #fff;
+  font-size: 26px;
+  margin: 0 0 10px 6px;
+}
+.settings nav button {
+  text-align: left;
+  border: none;
+  background: none;
+  color: #dbe6ff;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+.settings nav button.active,
+.settings nav button:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+.settings main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 24px;
+}
+.settings section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 640px;
+}
+.settings h2 {
+  font-size: 15px;
+  margin: 12px 0 0;
+  color: #2f5fb3;
+}
+.settings label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 500;
+}
+.settings label.check,
+.settings div.check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.settings input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.settings select {
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid #c4d0ea;
+  border-radius: 7px;
+  background: #fff;
+}
+.settings small,
+.settings .note {
+  color: #66789e;
+  font-weight: 400;
+}
+.settings .grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.settings .row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.settings .row input[type="password"] {
+  flex: 1;
+  min-width: 160px;
+}
+.settings .card {
+  background: #fff;
+  border: 1px solid #dbe4f7;
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.settings .card-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.settings .tag {
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #eef2fb;
+  color: #66789e;
+}
+.settings .tag.ok {
+  background: #e3f6e8;
+  color: #23803d;
+}
+.settings .link {
+  margin-left: auto;
+  border: none;
+  background: none;
+  color: #c0392b;
+  cursor: pointer;
+  font: inherit;
+}
+.settings .tier {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1.5px solid #dbe4f7;
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+}
+.settings .tier div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.settings .tier.active {
+  border-color: #2f5fb3;
+}
+.settings .tier.risk.active {
+  border-color: #c0392b;
+  background: #fff6f5;
+}
+.settings code {
+  font-size: 12px;
+  background: #eef2fb;
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+.settings .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.settings .flash {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #23304a;
+  color: #fff;
+}
+.calib {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.calib-stage {
+  position: relative;
+  height: 460px;
+  background: repeating-conic-gradient(#e8ecf5 0% 25%, #fff 0% 50%) 50% / 20px 20px;
+  cursor: crosshair;
+  user-select: none;
+}
+.calib-stage img {
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.calib-box {
+  position: absolute;
+  pointer-events: none;
+}
+.calib-box.head {
+  outline: 2px solid #ff4f9a;
+  background: rgba(255, 79, 154, 0.15);
+}
+.calib-box.body {
+  outline: 2px solid #36c3ff;
+  background: rgba(54, 195, 255, 0.15);
+}
+.calib pre {
+  font-size: 11px;
+}
+.muted { color: #7b8bb0; font-size: 13px; margin: 2px 0 4px; }
+
+/* ---------- text size / zoom ---------- */
+.settings > nav,
+.settings > main {
+  zoom: var(--ui-zoom, 1);
+}
+.zoom-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.zoom-row input[type="range"] {
+  flex: 1;
+}
+
+/* Settings → Routine */
+.settings input.num {
+  width: 64px;
+}
+.settings table.reminder-rows {
+  margin-left: 24px;
+}
+.reminder-rows.off {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.settings table.timing {
+  border-collapse: collapse;
+}
+.settings table.timing td {
+  padding: 4px 12px 4px 0;
+  white-space: nowrap;
+}
+.settings table.timing td:first-child {
+  font-weight: 500;
+}
+
+.settings .usage { display: flex; flex-direction: column; gap: 4px; }
+.settings .usage-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: #e4eaf6;
+  overflow: hidden;
+}
+.settings .usage-bar i { display: block; height: 100%; background: #3d7be6; border-radius: 4px; }
+.settings .usage-bar.warn i { background: #e0863a; }
+.settings .btn.danger { background: #d9534f; border-color: #d9534f; color: #fff; }
+
+/* ---- plugin finder ---- */
+.settings h3 { font-size: 14px; margin: 12px 0 6px; color: #2f4c86; }
+.settings .grow { flex: 1; min-width: 160px; }
+.settings .cand-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
+.settings .card.cand { display: flex; flex-direction: column; gap: 3px; }
+.settings .card.cand .row { margin-top: auto; padding-top: 4px; }
+.settings .card.cand.danger { border-color: #e7a99c; background: #fff7f5; }
+.settings .card .pkg { font-family: ui-monospace, monospace; font-size: 11px; word-break: break-all; }
+.settings .warn { color: #a5382a; font-size: 12px; font-weight: 600; }
+.settings .warn-text { color: #b4552a; }
+.settings .unverified { color: #8a7a4a; font-size: 11px; }
+.settings .runtimes { display: flex; flex-direction: column; gap: 2px; margin-bottom: 4px; }
+.settings .runtimes code.copy { user-select: all; background: #eef2fb; padding: 1px 5px; border-radius: 4px; }
+.settings .picked { background: #eef4ff; border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+.settings .picked.danger { background: #fff1ee; }
+.settings button.link { background: none; border: none; color: #2f6fe0; cursor: pointer; text-decoration: underline; padding: 0; font: inherit; }
+
+.hotkey-input {
+  flex: 1;
+  font-family: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.hotkey-input:focus {
+  outline: 2px solid #4a7dff;
+}

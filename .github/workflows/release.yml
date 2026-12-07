@@ -1,0 +1,68 @@
+name: Release
+
+# Push a tag like v0.1.0 (or v0.1.0-beta.1) to build Hina for Linux, Windows and macOS and
+# attach the installers to a draft GitHub Release. A tag with a "-" (beta, rc…) is marked
+# as a pre-release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04 # older glibc = the AppImage runs on more distributions
+            args: --bundles appimage,deb
+          - os: windows-latest
+            args: --bundles nsis
+          - os: macos-latest # one universal .dmg for Apple silicon and Intel Macs
+            args: --target universal-apple-darwin --bundles dmg
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: System libraries for Tauri
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev \
+            librsvg2-dev libdbus-1-dev libssl-dev patchelf
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - run: npm ci
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: Hina ${{ github.ref_name }}
+          releaseBody: |
+            See CHANGELOG.md for what's new.
+
+            - **Linux** (tested): AppImage or .deb.
+            - **Windows / macOS** (experimental, not tested yet): the installers are not signed.
+              Windows: SmartScreen → "More info" → "Run anyway".
+              macOS: after copying Hina to Applications, run `xattr -cr /Applications/Hina.app` once.
+            Bug reports and fixes are very welcome!
+          releaseDraft: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          args: ${{ matrix.args }}

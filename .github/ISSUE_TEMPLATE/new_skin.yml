@@ -1,0 +1,23 @@
+name: Skin or pose
+description: Propose a new skin, outfit, pose or animation
+labels: [skin]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like to add?
+      description: Which skin, which states (idle, sleeping, petting…), still or animation.
+    validations:
+      required: true
+  - type: textarea
+    id: preview
+    attributes:
+      label: Preview
+      description: Drop images or a short video here.
+  - type: textarea
+    id: origin
+    attributes:
+      label: Where does the art come from?
+      description: Who made it and with which tools. Only share art you have the right to share.
+    validations:
+      required: true

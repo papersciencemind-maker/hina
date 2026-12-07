@@ -1,0 +1,532 @@
+{
+  "id": "maid",
+  "name": "Blue-haired Maid",
+  "persona": "friendly",
+  "baseHeight": 768,
+  "anchor": {
+    "x": 0.5,
+    "y": 1.0
+  },
+  "fallback": "idle",
+  "states": {
+    "chat_perch": {
+      "images": [
+        "chat_perch_tablet.webp"
+      ],
+      "motion": "breathe"
+    },
+    "idle": {
+      "images": [
+        "anim_idle"
+      ],
+      "motion": "breathe"
+    },
+    "idle_beanbag": {
+      "images": [
+        "anim_beanbag"
+      ],
+      "motion": "breathe"
+    },
+    "idle_doze": {
+      "images": [
+        "idle_doze_lying.webp",
+        "idle_doze_curled.webp"
+      ],
+      "motion": "breathe-slow",
+      "fx": "zzz"
+    },
+    "idle_exercise": {
+      "images": [
+        "idle_exercise_a.webp",
+        "idle_exercise_b.webp"
+      ],
+      "motion": "breathe"
+    },
+    "idle_phone": {
+      "images": [
+        "anim_beanbag"
+      ],
+      "motion": "breathe"
+    },
+    "idle_snack": {
+      "images": [
+        "idle_snack_a.webp"
+      ],
+      "motion": "breathe"
+    },
+    "petting": {
+      "images": [
+        "petting_a.webp",
+        "petting_b.webp"
+      ],
+      "motion": "wiggle",
+      "fx": "hearts"
+    },
+    "pouting": {
+      "images": [
+        "anim_pout"
+      ],
+      "motion": "none"
+    },
+    "reminder_water": {
+      "images": [
+        "anim_water"
+      ],
+      "motion": "breathe"
+    },
+    "sleeping": {
+      "images": [
+        "sleeping_standing.webp",
+        "sleeping_floor.webp",
+        "sleeping_chair.webp"
+      ],
+      "motion": "breathe-slow",
+      "fx": "zzz"
+    },
+    "tickled": {
+      "images": [
+        "anim_pout"
+      ],
+      "motion": "hop"
+    }
+  },
+  "hitboxes": {
+    "default": {
+      "head": [
+        0.1222,
+        0.0,
+        0.7296,
+        0.3219
+      ],
+      "body": [
+        0.0037,
+        0.3219,
+        0.9444,
+        0.6781
+      ]
+    },
+    "perImage": {
+      "anim_beanbag": {
+        "head": [
+          0.3013,
+          0.0005,
+          0.5616,
+          0.2792
+        ],
+        "body": [
+          0.0053,
+          0.2797,
+          0.9837,
+          0.7189
+        ]
+      },
+      "anim_idle": {
+        "head": [
+          0.1222,
+          0.0,
+          0.7296,
+          0.3219
+        ],
+        "body": [
+          0.0037,
+          0.3219,
+          0.9444,
+          0.6781
+        ]
+      },
+      "anim_pout": {
+        "head": [
+          0.1179,
+          0.0009,
+          0.7327,
+          0.329
+        ],
+        "body": [
+          0.0093,
+          0.3299,
+          0.9808,
+          0.6689
+        ]
+      },
+      "anim_water": {
+        "head": [
+          0.2336,
+          0.0,
+          0.6012,
+          0.2859
+        ],
+        "body": [
+          0.1153,
+          0.2859,
+          0.81,
+          0.7141
+        ]
+      },
+      "chat_perch_tablet.webp": {
+        "head": [
+          0.06,
+          0.0,
+          0.44,
+          0.64
+        ],
+        "body": [
+          0.5,
+          0.0,
+          0.5,
+          1.0
+        ]
+      },
+      "idle_doze_curled.webp": {
+        "head": [
+          0.1397,
+          0.0014,
+          0.6186,
+          0.3463
+        ],
+        "body": [
+          0.0428,
+          0.3478,
+          0.9558,
+          0.646
+        ]
+      },
+      "idle_doze_lying.webp": {
+        "head": [
+          0.1806,
+          0.0008,
+          0.3196,
+          0.7488
+        ],
+        "body": [
+          0.4503,
+          0.0507,
+          0.5293,
+          0.8986
+        ]
+      },
+      "idle_exercise_a.webp": {
+        "head": [
+          0.0379,
+          0.0,
+          0.9318,
+          0.3138
+        ],
+        "body": [
+          0.0,
+          0.3138,
+          1.0,
+          0.6862
+        ]
+      },
+      "idle_exercise_b.webp": {
+        "head": [
+          0.0373,
+          0.0,
+          0.9577,
+          0.3438
+        ],
+        "body": [
+          0.0,
+          0.3438,
+          1.0,
+          0.6562
+        ]
+      },
+      "idle_snack_a.webp": {
+        "head": [
+          0.254,
+          0.0,
+          0.5378,
+          0.3216
+        ],
+        "body": [
+          0.0,
+          0.3216,
+          1.0,
+          0.6784
+        ]
+      },
+      "petting_a.webp": {
+        "head": [
+          0.0014,
+          0.0004,
+          0.9979,
+          0.4459
+        ],
+        "body": [
+          0.1623,
+          0.4463,
+          0.6653,
+          0.5525
+        ]
+      },
+      "petting_b.webp": {
+        "head": [
+          0.0007,
+          0.0004,
+          0.9986,
+          0.4433
+        ],
+        "body": [
+          0.1639,
+          0.4437,
+          0.6658,
+          0.5551
+        ]
+      },
+      "sleeping_chair.webp": {
+        "head": [
+          0.2702,
+          0.0,
+          0.6119,
+          0.2732
+        ],
+        "body": [
+          0.0017,
+          0.2732,
+          0.9966,
+          0.7027
+        ]
+      },
+      "sleeping_floor.webp": {
+        "head": [
+          0.299,
+          0.0004,
+          0.5683,
+          0.3163
+        ],
+        "body": [
+          0.002,
+          0.3167,
+          0.998,
+          0.6833
+        ]
+      },
+      "sleeping_standing.webp": {
+        "head": [
+          0.1051,
+          0.0004,
+          0.7559,
+          0.3314
+        ],
+        "body": [
+          0.0042,
+          0.3319,
+          0.9937,
+          0.6669
+        ]
+      }
+    }
+  },
+  "scales": {
+    "anim_beanbag": 0.9,
+    "chat_perch_tablet.webp": 0.95,
+    "idle_doze_curled.webp": 0.85,
+    "idle_doze_lying.webp": 0.42,
+    "idle_snack_a.webp": 0.85,
+    "sleeping_chair.webp": 0.95,
+    "sleeping_floor.webp": 0.85
+  },
+  "animations": {
+    "anim_idle": {
+      "frames": [
+        "anim_idle_000.webp",
+        "anim_idle_001.webp",
+        "anim_idle_002.webp",
+        "anim_idle_003.webp",
+        "anim_idle_004.webp",
+        "anim_idle_005.webp",
+        "anim_idle_006.webp",
+        "anim_idle_007.webp",
+        "anim_idle_008.webp",
+        "anim_idle_009.webp",
+        "anim_idle_010.webp",
+        "anim_idle_011.webp",
+        "anim_idle_012.webp",
+        "anim_idle_013.webp",
+        "anim_idle_014.webp"
+      ],
+      "fps": 8,
+      "mode": "loop"
+    },
+    "anim_pout": {
+      "frames": [
+        "anim_pout_000.webp",
+        "anim_pout_001.webp",
+        "anim_pout_002.webp",
+        "anim_pout_003.webp",
+        "anim_pout_004.webp",
+        "anim_pout_005.webp",
+        "anim_pout_006.webp",
+        "anim_pout_007.webp",
+        "anim_pout_008.webp",
+        "anim_pout_009.webp",
+        "anim_pout_010.webp",
+        "anim_pout_011.webp",
+        "anim_pout_012.webp",
+        "anim_pout_013.webp",
+        "anim_pout_014.webp",
+        "anim_pout_015.webp",
+        "anim_pout_016.webp",
+        "anim_pout_017.webp",
+        "anim_pout_018.webp",
+        "anim_pout_019.webp",
+        "anim_pout_020.webp",
+        "anim_pout_021.webp",
+        "anim_pout_022.webp",
+        "anim_pout_023.webp",
+        "anim_pout_024.webp",
+        "anim_pout_025.webp",
+        "anim_pout_026.webp",
+        "anim_pout_027.webp",
+        "anim_pout_028.webp",
+        "anim_pout_029.webp",
+        "anim_pout_030.webp",
+        "anim_pout_031.webp",
+        "anim_pout_032.webp",
+        "anim_pout_033.webp",
+        "anim_pout_034.webp",
+        "anim_pout_035.webp"
+      ],
+      "fps": 10,
+      "mode": "loop"
+    },
+    "anim_water": {
+      "frames": [
+        "anim_water_000.webp",
+        "anim_water_001.webp",
+        "anim_water_002.webp",
+        "anim_water_003.webp",
+        "anim_water_004.webp",
+        "anim_water_005.webp",
+        "anim_water_006.webp",
+        "anim_water_007.webp",
+        "anim_water_008.webp",
+        "anim_water_009.webp",
+        "anim_water_010.webp",
+        "anim_water_011.webp",
+        "anim_water_012.webp",
+        "anim_water_013.webp",
+        "anim_water_014.webp",
+        "anim_water_015.webp",
+        "anim_water_016.webp",
+        "anim_water_017.webp",
+        "anim_water_018.webp",
+        "anim_water_019.webp",
+        "anim_water_020.webp",
+        "anim_water_021.webp",
+        "anim_water_022.webp",
+        "anim_water_023.webp",
+        "anim_water_024.webp",
+        "anim_water_025.webp",
+        "anim_water_026.webp"
+      ],
+      "fps": 10,
+      "mode": "loop"
+    },
+    "anim_beanbag": {
+      "frames": [
+        "anim_beanbag_000.webp",
+        "anim_beanbag_001.webp",
+        "anim_beanbag_002.webp",
+        "anim_beanbag_003.webp",
+        "anim_beanbag_004.webp",
+        "anim_beanbag_005.webp",
+        "anim_beanbag_006.webp",
+        "anim_beanbag_007.webp",
+        "anim_beanbag_008.webp",
+        "anim_beanbag_009.webp",
+        "anim_beanbag_010.webp",
+        "anim_beanbag_011.webp",
+        "anim_beanbag_012.webp",
+        "anim_beanbag_013.webp",
+        "anim_beanbag_014.webp",
+        "anim_beanbag_015.webp",
+        "anim_beanbag_016.webp",
+        "anim_beanbag_017.webp",
+        "anim_beanbag_018.webp",
+        "anim_beanbag_019.webp",
+        "anim_beanbag_020.webp",
+        "anim_beanbag_021.webp",
+        "anim_beanbag_022.webp",
+        "anim_beanbag_023.webp",
+        "anim_beanbag_024.webp",
+        "anim_beanbag_025.webp",
+        "anim_beanbag_026.webp",
+        "anim_beanbag_027.webp",
+        "anim_beanbag_028.webp",
+        "anim_beanbag_029.webp",
+        "anim_beanbag_030.webp",
+        "anim_beanbag_031.webp",
+        "anim_beanbag_032.webp",
+        "anim_beanbag_033.webp",
+        "anim_beanbag_034.webp",
+        "anim_beanbag_035.webp",
+        "anim_beanbag_036.webp",
+        "anim_beanbag_037.webp",
+        "anim_beanbag_038.webp",
+        "anim_beanbag_039.webp",
+        "anim_beanbag_040.webp",
+        "anim_beanbag_041.webp",
+        "anim_beanbag_042.webp",
+        "anim_beanbag_043.webp",
+        "anim_beanbag_044.webp",
+        "anim_beanbag_045.webp",
+        "anim_beanbag_046.webp",
+        "anim_beanbag_047.webp",
+        "anim_beanbag_048.webp",
+        "anim_beanbag_049.webp",
+        "anim_beanbag_050.webp",
+        "anim_beanbag_051.webp",
+        "anim_beanbag_052.webp",
+        "anim_beanbag_053.webp",
+        "anim_beanbag_054.webp",
+        "anim_beanbag_055.webp",
+        "anim_beanbag_056.webp",
+        "anim_beanbag_057.webp",
+        "anim_beanbag_058.webp",
+        "anim_beanbag_059.webp",
+        "anim_beanbag_060.webp",
+        "anim_beanbag_061.webp",
+        "anim_beanbag_062.webp",
+        "anim_beanbag_063.webp",
+        "anim_beanbag_064.webp",
+        "anim_beanbag_065.webp",
+        "anim_beanbag_066.webp",
+        "anim_beanbag_067.webp",
+        "anim_beanbag_068.webp",
+        "anim_beanbag_069.webp",
+        "anim_beanbag_070.webp",
+        "anim_beanbag_071.webp",
+        "anim_beanbag_072.webp",
+        "anim_beanbag_073.webp",
+        "anim_beanbag_074.webp",
+        "anim_beanbag_075.webp",
+        "anim_beanbag_076.webp",
+        "anim_beanbag_077.webp",
+        "anim_beanbag_078.webp",
+        "anim_beanbag_079.webp",
+        "anim_beanbag_080.webp",
+        "anim_beanbag_081.webp",
+        "anim_beanbag_082.webp",
+        "anim_beanbag_083.webp",
+        "anim_beanbag_084.webp",
+        "anim_beanbag_085.webp",
+        "anim_beanbag_086.webp",
+        "anim_beanbag_087.webp",
+        "anim_beanbag_088.webp",
+        "anim_beanbag_089.webp",
+        "anim_beanbag_090.webp",
+        "anim_beanbag_091.webp",
+        "anim_beanbag_092.webp",
+        "anim_beanbag_093.webp",
+        "anim_beanbag_094.webp",
+        "anim_beanbag_095.webp",
+        "anim_beanbag_096.webp",
+        "anim_beanbag_097.webp"
+      ],
+      "fps": 12,
+      "mode": "loop"
+    }
+  }
+}

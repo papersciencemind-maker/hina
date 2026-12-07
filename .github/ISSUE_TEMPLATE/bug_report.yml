@@ -1,0 +1,42 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open the chat box\n2. …"
+  - type: input
+    id: version
+    attributes:
+      label: Hina version
+      placeholder: "0.1.0 (AppImage)"
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      description: Distribution, desktop environment, X11 or Wayland
+      placeholder: "Ubuntu 24.04, GNOME, X11"
+    validations:
+      required: true
+  - type: input
+    id: ai
+    attributes:
+      label: AI provider and model (if related)
+      placeholder: "Ollama llama3.2"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Terminal output
+      description: Start Hina from a terminal and paste what it prints. Remove API keys and personal data.
+      render: text

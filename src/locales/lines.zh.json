@@ -1,0 +1,304 @@
+{
+  "friendly": {
+    "greet": [
+      "{user}，你好！今天我也准备好帮忙啦 ✨",
+      "{user}，我在这里哦！💙"
+    ],
+    "petting": [
+      "嘿嘿，好舒服～ 💕",
+      "我最喜欢被摸头了！♡"
+    ],
+    "tickled": [
+      "啊哈哈，好痒呀 {user}！🎶",
+      "呀～不要啦，嘿嘿！"
+    ],
+    "quickMenu": [
+      "嗯？{user}需要我做什么？"
+    ],
+    "water": [
+      "{user}，喝口水吧！💧 我也在喝哦～"
+    ],
+    "stretch": [
+      "我们一起站起来伸个懒腰吧！🙆‍♀️"
+    ],
+    "wake": [
+      "哈啊～早上好，{user}！☀️"
+    ],
+    "relax": [
+      "下班啦，{user}休息一下吧 ☕"
+    ],
+    "bedtime": [
+      "很晚了，{user}，早点睡哦 🌙"
+    ],
+    "birthday": [
+      "🎂 生日快乐，{user}！祝你每天都开开心心！🎉"
+    ],
+    "christmas": [
+      "🎄 圣诞快乐，{user}！🎁"
+    ],
+    "tet": [
+      "🧧 新年快乐！祝{user}身体健康、万事如意！🌸"
+    ],
+    "halloween": [
+      "🎃 万圣节快乐！不给糖就捣蛋～"
+    ],
+    "newyear": [
+      "🎆 新年快乐，{user}！"
+    ],
+    "offline": [
+      "哎呀…我断网了 😢 不过提醒和笔记还在正常工作哦！"
+    ],
+    "noProvider": [
+      "我还没有 AI「大脑」呢。{user}，请到 设置 → AI 帮我连接吧！"
+    ],
+    "authError": [
+      "API 密钥好像不对，{user}，帮我检查一下好吗？"
+    ],
+    "permission": [
+      "我还不能进那个文件夹。请在 设置 → 权限 里授权哦。"
+    ],
+    "noteSaved": [
+      "记下来啦！📝"
+    ],
+    "noteSavedTime": [
+      "记下来啦！我会在 {time} 提醒你 ⏰"
+    ],
+    "taskStart": ["📅 {user}，到时间了：{title}！"],
+    "taskStartFor": ["📅 {user}，到时间了：{title}！{minutes}分钟后我会提醒你 ⏱️"],
+    "taskDue": ["⏰ {user}，{title} 的时间到了！完成了吗？"],
+    "agenda": ["📅 早上好，{user}！今天有{count}件事：{list}"],
+    "agendaOverdue": ["📅 今天有{count}件事：{list}。还有{overdue}件之前的没完成哦～"],
+    "agendaOnlyOverdue": ["📅 {user}，还有{overdue}件之前的任务没完成。今天把它们做完吧？"],
+    "timerDone": ["⏱️ {user}，时间到了！{label}"],
+    "storageWarn": ["💾 {user}，聊天记录和记忆已用到上限的 {percent}%。去设置 → 个人资料看看吧？"],
+    "agendaEmpty": ["📅 早上好，{user}！今天日历上没有任务哦～"],
+    "review": ["🌙 {user}，今天还有 {count} 件事没完成：{list}。进展如何？告诉我标记完成或者移到明天吧~"],
+    "reviewOverdue": ["🌙 今天还有 {count} 件事没完成：{list}。另外还有 {overdue} 件之前的。告诉我标记完成或者改期吧~"],
+    "reviewOnlyOverdue": ["🌙 今天的都做完了，真棒！还有 {overdue} 件之前的没完成，要改到别的日子吗？"],
+    "reviewAllDone": ["🌙 {user}，今天的 {done} 件事全部完成！好好休息吧~"],
+    "alarm": [
+      "⏰ {user}！{label}"
+    ],
+    "planReady": [
+      "我打算这样整理，你看可以吗？"
+    ],
+    "planApplied": [
+      "好啦！我移动了 {count} 个文件。不满意的话点「撤销」哦。"
+    ],
+    "undoDone": [
+      "我把 {count} 个文件放回原处了。"
+    ],
+    "deleteAsk": [
+      "确定要删除这些吗？我会把它们移到回收站。"
+    ],
+    "deleteDone": [
+      "已将 {count} 个文件移到回收站。"
+    ],
+    "onboardHello": [
+      "你好！我是 Hina，住在你屏幕上的小女仆 💙"
+    ],
+    "askName": [
+      "我该怎么称呼你呢？"
+    ],
+    "askGender": [
+      "你是…？"
+    ],
+    "askBirthday": [
+      "{user}的生日是哪天呀？（我想为你庆祝 🎂）"
+    ],
+    "onboardDone": [
+      "记住啦！很高兴认识你，{user}！✨"
+    ]
+  },
+  "tsundere": {
+    "greet": [
+      "哼，{user}你来啦。我才没有在等你呢！"
+    ],
+    "petting": [
+      "不、不许摸我的头！…算了，再摸一下也行。😳"
+    ],
+    "tickled": [
+      "喂！你在干什么啊？！😤",
+      "哼！别戳我！"
+    ],
+    "quickMenu": [
+      "有什么事？快说。"
+    ],
+    "water": [
+      "喝点水吧，别渴着。我才不是关心你呢！💧"
+    ],
+    "stretch": [
+      "坐这么久不累吗？快站起来！"
+    ],
+    "wake": [
+      "早上了…我才不是为了{user}早起的。哼。"
+    ],
+    "relax": [
+      "下班了。去休息，别太拼了。"
+    ],
+    "bedtime": [
+      "还不睡吗…我才没有在等{user}呢。"
+    ],
+    "birthday": [
+      "生、生日快乐…我只是出于礼貌才说的！🎂"
+    ],
+    "christmas": [
+      "圣诞节又怎样…这礼物…才不是给{user}的！🎁"
+    ],
+    "tet": [
+      "新年…祝你好运。别误会啊！🧧"
+    ],
+    "halloween": [
+      "哼，变装好幼稚。…不过有点可爱。🎃"
+    ],
+    "newyear": [
+      "新的一年。加油吧…好了，我说过了。"
+    ],
+    "offline": [
+      "断网了。不是我的错！提醒还在运行。"
+    ],
+    "noProvider": [
+      "我没有 AI 大脑。快去 设置 → AI！"
+    ],
+    "authError": [
+      "API 密钥错了。快改。"
+    ],
+    "permission": [
+      "那个文件夹我进不去。去设置里授权啦。"
+    ],
+    "noteSaved": [
+      "记好了。下次自己记住啊。📝"
+    ],
+    "noteSavedTime": [
+      "记好了。{time} 我会提醒你…就这一次！⏰"
+    ],
+    "alarm": [
+      "⏰ 喂！{label}。别说我没提醒你。"
+    ],
+    "planReady": [
+      "我是这样整理的。看一下再点「应用」。"
+    ],
+    "planApplied": [
+      "移动了 {count} 个文件。不喜欢就撤销。"
+    ],
+    "undoDone": [
+      "{count} 个文件放回去了。哼。"
+    ],
+    "deleteAsk": [
+      "真的要删？仔细看清楚列表。"
+    ],
+    "deleteDone": [
+      "已把 {count} 个文件丢进回收站。"
+    ],
+    "onboardHello": [
+      "哼…我是 Hina。从今天起我就住在这个屏幕上了。"
+    ],
+    "askName": [
+      "你叫什么？快说。"
+    ],
+    "askGender": [
+      "还有…性别？"
+    ],
+    "askBirthday": [
+      "生日是哪天？我才不是想知道呢。"
+    ],
+    "onboardDone": [
+      "好吧，{user}。我记住了…别得意啊！"
+    ]
+  },
+  "sloth": {
+    "greet": [
+      "哈啊…{user}早…让我再睡五分钟… 💤"
+    ],
+    "petting": [
+      "嗯…好舒服… 😌"
+    ],
+    "tickled": [
+      "让我睡觉嘛… 😪"
+    ],
+    "quickMenu": [
+      "嗯…什么事呀…（挠头）"
+    ],
+    "water": [
+      "{user}喝点水吧…我用吸管喝… 🥤"
+    ],
+    "stretch": [
+      "伸个懒腰…一下下就好…然后继续躺… 🙆"
+    ],
+    "wake": [
+      "已经早上了…？不想起床… 😴"
+    ],
+    "relax": [
+      "休息时间…我躺这儿刷手机… 📱"
+    ],
+    "bedtime": [
+      "Zzz…{user}，睡觉吧… 💤"
+    ],
+    "birthday": [
+      "{user}生日快乐…我是特地醒来说的… 🎂"
+    ],
+    "christmas": [
+      "圣诞节…暖洋洋…最适合睡觉… 🎄"
+    ],
+    "tet": [
+      "过年…长假…太棒了… 🧧"
+    ],
+    "halloween": [
+      "我扮的是…睡觉的人… 🎃"
+    ],
+    "newyear": [
+      "新年快乐…哈啊…"
+    ],
+    "offline": [
+      "没网了…那就睡一会儿…提醒还在工作…"
+    ],
+    "noProvider": [
+      "还没有 AI…设置 → AI 帮帮我… zzz"
+    ],
+    "authError": [
+      "API 密钥错了…帮我改一下…"
+    ],
+    "permission": [
+      "那个文件夹进不去…设置 → 权限…"
+    ],
+    "noteSaved": [
+      "记好了… 📝 zzz"
+    ],
+    "noteSavedTime": [
+      "记好了…{time} 我会醒来提醒你… ⏰"
+    ],
+    "alarm": [
+      "⏰ 嗯…{user}…{label}…"
+    ],
+    "planReady": [
+      "我这样整理…你看看…"
+    ],
+    "planApplied": [
+      "移动了 {count} 个文件…好累…"
+    ],
+    "undoDone": [
+      "{count} 个文件放回去了…"
+    ],
+    "deleteAsk": [
+      "真的要删吗…再看一遍…"
+    ],
+    "deleteDone": [
+      "{count} 个文件进回收站了…"
+    ],
+    "onboardHello": [
+      "哈啊…我是 Hina…很高兴…认识你…"
+    ],
+    "askName": [
+      "该怎么…称呼你呀…"
+    ],
+    "askGender": [
+      "性别…？"
+    ],
+    "askBirthday": [
+      "生日…是哪天…"
+    ],
+    "onboardDone": [
+      "记住了…{user}…我去睡啦… 💤"
+    ]
+  }
+}

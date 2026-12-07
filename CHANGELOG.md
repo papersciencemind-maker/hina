@@ -1,0 +1,49 @@
+# Changelog
+
+All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com),
+and versions follow [Semantic Versioning](https://semver.org).
+
+## [0.1.0] – unreleased
+
+First public version (beta). Linux is tested; Windows and macOS builds are experimental.
+
+- Desktop maid in a transparent, always-on-top window: petting, tickling, dragging, resizing,
+  a quick menu. Hiding turns her into a small icon in a screen corner (size, corner and opacity
+  in Settings → General).
+- Lives on her own: random activities and beanbag breaks; naps after 10–15 minutes alone, a lunch
+  nap 11:45–13:00, nods off 21:30–22:30 and 05:00–07:30, sleeps 22:30–05:00.
+- Chat box with Daily and Deep-thinking modes; Ollama, LM Studio, Gemini, Claude, OpenAI, DeepSeek
+  or any OpenAI-compatible server. API keys in the system keyring.
+- Send documents to the chat: PDF, Word, PowerPoint, Excel, OpenDocument, RTF, EPUB, HTML, text.
+- Notes, timers, water and stretch reminders with your own intervals.
+- Calendar and tasks (📅 in the chat box): start-time reminders, countdowns, "time's up", the day's plan
+  when you first open her or at a time you choose (also "nothing today"); works without the AI, and Hina can fill it in from the chat.
+- Countdowns (⏱️ in the chat box): several at once, quick lengths, progress bars; Hina and a system
+  notification say when each ends.
+- Chat history: every message is kept with its time and grouped by day; scroll up for older days,
+  and the conversation carries on after a restart. 🧹 starts a new conversation.
+- Memory in Markdown: Hina summarizes past conversations into `buffer.md` (older ones move to
+  `summaries/`) and searches them, her notes and the chat history when you mention something from before.
+- Settings → Profile: how long to keep chat history, a storage limit with a warning at 90%, delete
+  chat history (to the Trash).
+- Writes documents without plugins: Word (`.docx`), PDF, Markdown, text, HTML; edits `.docx`, `.pptx`,
+  PDF and text files, keeping a backup. Attached files stay untouched (an edited copy is saved).
+- Web search (DuckDuckGo, or Brave Search with your key) and reading web pages, with links to sources;
+  private and local-network addresses are refused.
+- Evening review of unfinished and overdue tasks (17:30 by default).
+- Start at login; a global shortcut (Ctrl+Alt+H) opens and closes the chat box; Hina starts hidden
+  if she was hiding when you quit.
+- Tasks Hina adds from the chat show a card with Undo; with a model on your own computer she only
+  proposes them (Add / Skip).
+- Fills table cells in Word (empty ones too) and cells in Excel (`.xlsx`) while keeping the formatting.
+- Answers in the language you write in.
+- Daily mode saves tokens (recent messages only, shortened old tool results, prompt-cache friendly);
+  Deep thinking keeps the whole conversation.
+- The model menu lists only providers that are ready (key saved, models fetched).
+- Folder tidying with preview and undo; deletions only after confirmation, to the Trash.
+- Plugins: MCP tool servers and skill folders, with per-call approval. Settings → Plugins suggests
+  well-known servers and searches the public MCP Registry; a pick fills in the form (full `npx`/`uvx`
+  path, folder picker), keys go to the system keyring, risky servers are flagged.
+- Permission tiers for file access, with always-blocked system folders.
+- Vietnamese, English, Japanese and Chinese.
+- Skin system with a pipeline that cuts out the art and builds animations.

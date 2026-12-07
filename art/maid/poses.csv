@@ -1,0 +1,30 @@
+# Still pictures of this skin -> states.  file is relative to poses/.
+# Output: skins/<skin>/<state>_<variant>.webp.  scale (optional) = displayed height compared to a
+# standing pose (lying down ~0.42).  keep = cleaned by hand in skins/, never re-rendered.
+# Animations are in config.json.  Lines starting with # are ignored.
+file,state,variant,scale,keep
+petting_cheer_a.png,petting,a
+petting_cheer_b.png,petting,b
+sleeping_standing.png,sleeping,standing
+sleeping_floor.png,sleeping,floor,0.85
+sleeping_chair.png,sleeping,chair,0.95
+doze_lying.png,idle_doze,lying,0.42
+doze_curled.png,idle_doze,curled,0.85
+# The output was cleaned by hand (rug/floor removed).
+chat_perch_tablet.png,chat_perch,tablet,0.95,keep
+eating_cookie.png,idle_snack,a,0.85
+juggling_balls_a.png,idle_exercise,a
+juggling_balls_b.png,idle_exercise,b
+
+# Poses taken out for the first build. Their art is in ../art_library/maid/poses/ (next to the repository).
+# To bring one back: copy the picture into poses/ and remove the leading "# ".
+# standing_smile.png,idle,smile
+# standing_shy.png,idle,shy
+# base_standing_upscaled.png,idle,base
+# giggle_hands_up.png,tickled,a
+# thinking.png,thinking,a
+# sitting_floor_tablet.png,idle_phone,floor,0.9
+# beanbag_tablet.png,idle_phone,beanbag,0.9
+# hugging_water_bottle.png,reminder_water,a
+# carrying_books.png,idle_read,a
+# blowing_bubbles.png,idle_play,a
