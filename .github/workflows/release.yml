@@ -3,9 +3,23 @@ name: Release
 # Push a tag like v0.1.0 (or v0.1.0-beta.1) to build Hina for Linux, Windows and macOS and
 # attach the installers to a draft GitHub Release. A tag with a "-" (beta, rc…) is marked
 # as a pre-release.
+#
+# If one platform's build was skipped (e.g. no macOS runner was free), run this workflow by
+# hand from the Actions tab with the existing tag and that platform: it builds only that
+# platform from the tagged code and adds the installer to the existing release.
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to build (e.g. v0.1.0-beta.2)
+        required: true
+      platform:
+        description: Which platform to build
+        type: choice
+        options: [all, linux, windows, macos]
+        default: all
 
 permissions:
   contents: write
@@ -20,11 +34,15 @@ jobs:
             args: --bundles appimage,deb
           - os: windows-latest
             args: --bundles nsis
-          - os: macos-latest # one universal .dmg for Apple silicon and Intel Macs
+          - os: macos-14 # one universal .dmg for Apple silicon and Intel Macs
             args: --target universal-apple-darwin --bundles dmg
+        # A manual run can build just one platform.
+        exclude: ${{ fromJSON(inputs.platform == 'linux' && '[{"os":"windows-latest"},{"os":"macos-14"}]' || inputs.platform == 'windows' && '[{"os":"ubuntu-22.04"},{"os":"macos-14"}]' || inputs.platform == 'macos' && '[{"os":"ubuntu-22.04"},{"os":"windows-latest"}]' || '[]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
 
       - name: System libraries for Tauri
         if: runner.os == 'Linux'
@@ -53,8 +71,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: Hina ${{ github.ref_name }}
+          tagName: ${{ inputs.tag || github.ref_name }}
+          releaseName: Hina ${{ inputs.tag || github.ref_name }}
           releaseBody: |
             See CHANGELOG.md for what's new.
 
@@ -64,5 +82,5 @@ jobs:
               macOS: after copying Hina to Applications, run `xattr -cr /Applications/Hina.app` once.
             Bug reports and fixes are very welcome!
           releaseDraft: true
-          prerelease: ${{ contains(github.ref_name, '-') }}
+          prerelease: ${{ contains(inputs.tag || github.ref_name, '-') }}
           args: ${{ matrix.args }}
