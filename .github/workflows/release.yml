@@ -25,19 +25,32 @@ permissions:
   contents: write
 
 jobs:
+  # Picks the platforms to build: all of them for a tag push, or the one chosen by hand.
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.pick.outputs.matrix }}
+    steps:
+      - id: pick
+        env:
+          PLATFORM: ${{ inputs.platform || 'all' }}
+        run: |
+          # linux: older glibc (ubuntu-22.04) = the AppImage runs on more distributions.
+          # macos: one universal .dmg for Apple silicon and Intel Macs.
+          all='[
+            {"platform":"linux","os":"ubuntu-22.04","args":"--bundles appimage,deb"},
+            {"platform":"windows","os":"windows-latest","args":"--bundles nsis"},
+            {"platform":"macos","os":"macos-14","args":"--target universal-apple-darwin --bundles dmg"}
+          ]'
+          if [ "$PLATFORM" = all ]; then pick="$all"
+          else pick=$(echo "$all" | jq -c --arg p "$PLATFORM" 'map(select(.platform == $p))'); fi
+          echo "matrix={\"include\":$(echo "$pick" | jq -c .)}" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: plan
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-22.04 # older glibc = the AppImage runs on more distributions
-            args: --bundles appimage,deb
-          - os: windows-latest
-            args: --bundles nsis
-          - os: macos-14 # one universal .dmg for Apple silicon and Intel Macs
-            args: --target universal-apple-darwin --bundles dmg
-        # A manual run can build just one platform.
-        exclude: ${{ fromJSON(inputs.platform == 'linux' && '[{"os":"windows-latest"},{"os":"macos-14"}]' || inputs.platform == 'windows' && '[{"os":"ubuntu-22.04"},{"os":"macos-14"}]' || inputs.platform == 'macos' && '[{"os":"ubuntu-22.04"},{"os":"windows-latest"}]' || '[]') }}
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
