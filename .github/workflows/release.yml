@@ -36,11 +36,12 @@ jobs:
           PLATFORM: ${{ inputs.platform || 'all' }}
         run: |
           # linux: older glibc (ubuntu-22.04) = the AppImage runs on more distributions.
-          # macos: one universal .dmg for Apple silicon and Intel Macs.
+          # macos: one universal .dmg for Apple silicon and Intel Macs. Built on an Intel runner:
+          # Apple silicon (arm64) runners were often unavailable (queue timeouts).
           all='[
             {"platform":"linux","os":"ubuntu-22.04","args":"--bundles appimage,deb"},
             {"platform":"windows","os":"windows-latest","args":"--bundles nsis"},
-            {"platform":"macos","os":"macos-15","args":"--target universal-apple-darwin --bundles dmg"}
+            {"platform":"macos","os":"macos-15-intel","args":"--target universal-apple-darwin --bundles dmg"}
           ]'
           if [ "$PLATFORM" = all ]; then pick="$all"
           else pick=$(echo "$all" | jq -c --arg p "$PLATFORM" 'map(select(.platform == $p))'); fi
