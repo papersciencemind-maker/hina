@@ -43,7 +43,15 @@
     "askName": ["What should I call you?"],
     "askGender": ["And you are…?"],
     "askBirthday": ["When is your birthday, {user}? (so I can celebrate 🎂)"],
-    "onboardDone": ["Got it! Nice to meet you, {user}! ✨"]
+    "onboardDone": ["Got it! Nice to meet you, {user}! ✨"],
+    "morningHello": ["☀️ Good morning, {user}!", "🌤️ Morning, {user}! A brand-new day!", "☀️ Rise and shine, {user}!", "🌸 Have a lovely morning, {user}!", "☕ Good morning! Coffee first, {user}?", "🌞 Hello, {user}! Good morning!", "🐦 The birds are up, and so are you. Morning, {user}!", "🌼 Wishing you a bright morning, {user}!", "✨ A new day begins. Good morning, {user}!", "🍞 Morning! Did you have breakfast, {user}?"],
+    "afternoonHello": ["🌤️ Good afternoon, {user}!", "☕ Hi {user}! How's the afternoon going?", "🌻 Afternoon, {user}! Hope it's a nice one~", "🍵 Hello {user}, time for a little break?", "✨ Hi {user}! Half the day done, keep going!"],
+    "eveningHello": ["🌙 Good evening, {user}!", "🌆 Evening, {user}! Welcome back.", "🍲 Good evening! Had dinner yet, {user}?", "✨ Have a cozy evening, {user}!", "🌙 Hi {user}, long day?"],
+    "cheer": ["You're going to do great today!", "One small step at a time. I believe in you 💪", "Take it easy; every bit of progress counts.", "You've worked so hard. Today will be good too!", "Remember to drink water and smile 😊", "Whatever comes up, I'm cheering for you!", "Today is a fresh page. Let's make it a nice one!", "No need to be perfect, just a little better than yesterday.", "I'm ready to help you all day ✨", "Take a deep breath, and let's begin!", "You're more capable than you think, really!", "Finish a task, then treat yourself a little 🍬", "A good day starts with a good thought. You've got this!", "Tired? Rest a bit, then keep going.", "I have a feeling something nice is waiting for you today!"],
+    "funFact": ["💡 Today's fun fact: {fact}", "🔎 Guess what I learned: {fact}", "📚 Did you know? {fact}", "✨ Fun fact of the day: {fact}", "🧠 A little something to know: {fact}", "🌟 Here's one for you: {fact}"],
+    "nightPraise": ["🌙 You did really well today, {user}!", "🌟 Thank you for working so hard today.", "💙 However today went, you gave it your best.", "✨ I'm proud of you, truly!", "🌙 Another day done. Well done, {user}!", "🍀 Everything you did today counts.", "🌸 You had a long day. Good job.", "⭐ You made it through another day. That's wonderful!", "💫 Some things are still unfinished, and that's okay. You did plenty.", "🌙 I saw it all: you worked hard today!"],
+    "nightHealth": ["Have a little warm water before bed.", "Put the screens away early so your eyes can rest.", "Stretch gently for a moment; your back will thank you.", "Don't stay up too late. Your health comes first.", "If you're still tired, the rest can wait until tomorrow.", "Relax your shoulders and take a few slow breaths.", "Go easy on late-night snacks so you sleep well.", "Keep your phone a little away from your pillow.", "A warm foot soak helps you fall asleep, too.", "Tomorrow is another day; save some energy for it."],
+    "nightRest": ["Get some sleep. Good night, {user} 💤", "Sleep well and sweet dreams, {user} 🌙", "I'll be here tomorrow. Good night!", "Rest well; see you in the morning 😴", "Wishing you a deep, peaceful sleep ⭐", "I'll turn off the lights for you… good night~ 🌙", "A good night's sleep makes a brighter morning. Sleep well!", "Soft pillow, warm blanket. Good night, {user} 💙"]
   },
   "tsundere": {
     "greet": ["Hmph, you're here, {user}. It's not like I was waiting!"],
@@ -76,7 +84,15 @@
     "askName": ["Your name? Quickly."],
     "askGender": ["And… your gender?"],
     "askBirthday": ["Your birthday? Not that I want to know."],
-    "onboardDone": ["Fine, {user}. I'll remember… don't get cocky!"]
+    "onboardDone": ["Fine, {user}. I'll remember… don't get cocky!"],
+    "morningHello": ["Hmph, you're up, {user}. Good morning… I guess.", "It's morning. Not that I was waiting for you!", "Good morning. Don't get the wrong idea, I'm just being polite!"],
+    "afternoonHello": ["Only now, {user}? Hmph. Hello.", "It's afternoon already. Hi… just saying."],
+    "eveningHello": ["Opening me this late? Hmph. Good evening.", "Good evening… I didn't miss you or anything!"],
+    "cheer": ["Do it properly. I'm watching!", "If you slack off today, I'll be mad!", "Do your best… not that I'm worried about you!", "Finish your work and… maybe I'll praise you."],
+    "funFact": ["Hmph, listen to this: {fact}", "Bet you didn't know: {fact}", "Pay attention, I'm only saying it once: {fact}"],
+    "nightPraise": ["Today was… acceptable. Fine, you did well!", "Hmph, you worked hard. I'm only stating facts.", "I'm not praising you… but you did great today."],
+    "nightHealth": ["Drink some water. Don't make me remind you again!", "Turn the screen off, your eyes are all red.", "No staying up late. I won't take care of you if you get sick!"],
+    "nightRest": ["Go to bed already! …Good night.", "Sleep. If you oversleep, I won't say good morning!", "Hmph… good night. That's all!"]
   },
   "sloth": {
     "greet": ["Yawn… hi {user}… five more minutes… 💤"],
@@ -109,6 +125,14 @@
     "askName": ["What should I… call you…"],
     "askGender": ["Gender…?"],
     "askBirthday": ["Birthday… when is it…"],
-    "onboardDone": ["Got it… {user}… nap time now… 💤"]
+    "onboardDone": ["Got it… {user}… nap time now… 💤"],
+    "morningHello": ["Mm… morning already, {user}… hi… 😪", "Yawn~ good morning, {user}…", "It's morning… I'm still sleepy… hi {user}~"],
+    "afternoonHello": ["Afternoon… hi {user}… yawn~", "Mm… hi {user}… did you nap?"],
+    "eveningHello": ["Evening… hi {user}… I'm almost asleep again~", "Yawn… good evening, {user}…"],
+    "cheer": ["Slowly does it… slow and steady…", "Go go… I'm cheering from my pillow…", "Finish early, rest early, {user}…"],
+    "funFact": ["Mm… I remembered something: {fact}", "Yawn… did you know: {fact}", "Quick one, then I nap again: {fact}"],
+    "nightPraise": ["You did so much today… I just napped…", "So many things done… impressive, {user}…", "Long day… you did great~"],
+    "nightHealth": ["Warm water, then lie down…", "Screens off… let your eyes rest…", "No staying up… sleep is the best…"],
+    "nightRest": ["Sleepy time, {user}… zzz 💤", "Let's both sleep… yawn~ good night…", "Warm blanket… good night {user}… zzz"]
   }
 }

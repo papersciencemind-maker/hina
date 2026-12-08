@@ -4,6 +4,7 @@ mod docs;
 mod files;
 mod fs_guard;
 mod history;
+mod intent;
 mod llm;
 mod mcp;
 mod office;
@@ -119,6 +120,14 @@ pub fn run() {
             if let Err(e) = system::set_hotkey(&handle, &hotkey) {
                 eprintln!("chat shortcut: {e}");
             }
+            // Train the built-in task detector now, so the first message doesn't wait for it.
+            if app.state::<AppState>().settings().task_detect != "off" {
+                std::thread::spawn(|| intent::classify("hello"));
+            }
+            let at_login = app.state::<AppState>().settings().start_at_login;
+            if let Err(e) = system::refresh_autostart(&handle, at_login) {
+                eprintln!("start at login: {e}");
+            }
             std::fs::create_dir_all(app.state::<AppState>().plugins_dir())?;
             tauri::async_runtime::spawn(plugins::start_enabled(handle.clone()));
             // Local providers: load their model lists in the background.
@@ -225,6 +234,7 @@ pub fn run() {
             commands::save_profile,
             commands::open_memory_folder,
             commands::quick_note,
+            commands::chat_say,
             commands::list_timers,
             commands::cancel_timer,
             commands::start_countdown,

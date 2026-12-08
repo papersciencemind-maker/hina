@@ -317,6 +317,9 @@ pub fn open_settings(app: &AppHandle, tab: Option<&str>) -> tauri::Result<()> {
         .title("Hina — Settings")
         .inner_size(760.0, 600.0)
         .min_inner_size(560.0, 420.0)
+        // Its own blue title bar and rounded corners (drawn by the page).
+        .decorations(false)
+        .transparent(true)
         .build()?;
     Ok(())
 }

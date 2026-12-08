@@ -93,6 +93,15 @@ pub struct Settings {
     pub agenda_time: Option<String>,
     /// Evening review of unfinished tasks at this time ("HH:MM"); null = off.
     pub review_time: Option<String>,
+    /// Good morning + a fun fact when Hina is first opened each day…
+    pub morning_at_start: bool,
+    /// …and at this time ("HH:MM") if she is running; `None` = no fixed time.
+    pub morning_time: Option<String>,
+    /// Good-night message at this time ("HH:MM"); `None` = off.
+    pub night_time: Option<String>,
+    /// Built-in task detector in chat: "auto" (when no AI is set up or the AI runs on this
+    /// computer), "always", or "off".
+    pub task_detect: String,
     /// Delete chat history older than this many days; 0 = keep it all.
     pub history_days: u32,
     /// Hina warns when chat history and memory together pass 90% of this (MB).
@@ -123,6 +132,7 @@ pub fn default_idle_timing() -> BTreeMap<String, [u32; 2]> {
 
 pub const HIDE_ICON_MIN: u32 = 32;
 pub const HIDE_ICON_MAX: u32 = 160;
+pub const TASK_DETECT: [&str; 3] = ["auto", "always", "off"];
 pub const HIDE_CORNERS: [&str; 4] = ["top-left", "top-right", "bottom-left", "bottom-right"];
 
 pub const STORAGE_MIN_MB: u32 = 10;
@@ -173,6 +183,10 @@ impl Default for Settings {
             agenda_at_start: true,
             agenda_time: Some("08:00".into()),
             review_time: Some("17:30".into()),
+            morning_at_start: true,
+            morning_time: Some("07:00".into()),
+            night_time: Some("22:00".into()),
+            task_detect: "auto".into(),
             history_days: 0,
             storage_limit_mb: 200,
         }
@@ -247,8 +261,17 @@ impl Settings {
             self.hide_corner = "bottom-right".into();
         }
         self.hide_opacity = if self.hide_opacity.is_finite() { self.hide_opacity.clamp(0.2, 1.0) } else { 0.75 };
+        if !TASK_DETECT.contains(&self.task_detect.as_str()) {
+            self.task_detect = "auto".into();
+        }
         if self.review_time.as_deref().is_some_and(|t| crate::tasks::parse_time(t).is_err()) {
             self.review_time = Some("17:30".into());
+        }
+        if self.morning_time.as_deref().is_some_and(|t| crate::tasks::parse_time(t).is_err()) {
+            self.morning_time = Some("07:00".into());
+        }
+        if self.night_time.as_deref().is_some_and(|t| crate::tasks::parse_time(t).is_err()) {
+            self.night_time = Some("22:00".into());
         }
         if self.agenda_time.as_deref().is_some_and(|t| crate::tasks::parse_time(t).is_err()) {
             self.agenda_time = Some("08:00".into());

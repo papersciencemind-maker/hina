@@ -811,3 +811,47 @@
   color: #7a3b2e;
 }
 .msg.assistant.error em { color: #9a6a60; font-size: 12.5px; }
+
+/* Scrolled up: a round button that brings back the latest messages. */
+.jump-latest {
+  position: sticky;
+  bottom: 6px;
+  align-self: flex-end;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  margin-top: -34px;
+  border: none;
+  border-radius: 50%;
+  background: #2f6fe0;
+  color: #fff;
+  font-size: 18px;
+  line-height: 34px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  opacity: 0.92;
+}
+.jump-latest:hover {
+  opacity: 1;
+}
+
+/* Messages can be selected with the mouse and copied (Ctrl+C or right-click → Copy). */
+.chat-list .msg {
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+.chat-list .msg ::selection,
+.chat-list .msg::selection {
+  background: #b9d0ff;
+  color: #102040;
+}
+.chat-list .msg.user ::selection,
+.chat-list .msg.user::selection {
+  background: #ffffff;
+  color: #1d4fb0;
+}
+.chat-list .msg button {
+  user-select: none;
+  cursor: pointer;
+}

@@ -215,9 +215,28 @@ and what's overdue, and asks how it's going. Answer in the chat ("done with the 
 to tomorrow") and she updates the calendar. Days without tasks stay quiet. You can also ask any time:
 "check my work this week".
 
+**Good morning and good night.** The first time you open her each day (or at 7:00 if she is already
+running) she says good morning, cheers you on, and shares a short fun fact: a different one every
+day, 1 095 in all, enough for three years before one comes back, in your language. The day's plan follows right after. In the evening (22:00 by
+default) she tells you that you did well today, reminds you to look after yourself and to get some
+sleep. Both go into the chat too. Change the times or turn them off in Settings → Routine → Good morning & good night;
+they wait until Do Not Disturb is over.
+
 When she adds a task from the chat, a card shows it with **Undo**. When the chat runs on a model on
 your own computer (Ollama, LM Studio), small models sometimes invent tasks, so she only proposes
 them: the card has **Add** and **Skip**, and nothing is saved until you press Add.
+
+**Built-in task detector.** Hina has a small detector of her own (no AI, nothing leaves your
+computer) that notices tasks in what you type, in English, Vietnamese (with or without accents),
+Japanese and Chinese: "remind me to call mom at 7pm tomorrow", "nhac toi mai 3h hop nhom",
+"明日の15時に会議をリマインドして", "明天下午3点提醒我开会". It
+reads the day, the time ("3h chiều", "in 30 minutes", "next monday", "15/12") and a length ("for
+45 minutes"), and shows the task with **Add** / **Skip**. It works even with no AI set up; then she
+also answers "what do I have today?" / "mai có việc gì" from the calendar. If the AI can't be
+reached, she still says what she noted (or reads the calendar) under the error. Settings → Routine →
+*Notice tasks in chat*: when no AI is set up or the AI runs on your computer (default), always, or
+off. A time without am/pm is a guess (for today, the next time it comes; "3h" on another day means
+15:00), so check the card before pressing Add.
 
 ## Countdowns
 

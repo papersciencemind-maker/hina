@@ -66,6 +66,10 @@ export interface Settings {
   agendaTime: string | null;
   /** Evening review of unfinished tasks at this time ("HH:MM"); null = off. */
   reviewTime: string | null;
+  morningAtStart: boolean;
+  morningTime: string | null;
+  nightTime: string | null;
+  taskDetect: "auto" | "always" | "off";
   /** Delete chat history older than this many days; 0 = keep it all. */
   historyDays: number;
   /** Warn when chat history + memory pass 90% of this many MB. */
@@ -189,7 +193,9 @@ export type TaskEvent =
   | { kind: "start"; title: string; minutes: number | null }
   | { kind: "due"; title: string }
   | { kind: "agenda"; titles: string[]; overdue: number }
-  | { kind: "review"; open: string[]; done: number; overdue: number };
+  | { kind: "review"; open: string[]; done: number; overdue: number }
+  | { kind: "morning" }
+  | { kind: "night" };
 
 export interface Timer {
   id: string;
@@ -264,6 +270,8 @@ export const api = {
   saveProfile: (profile: Profile) => invoke<Profile>("save_profile", { profile }),
   openMemoryFolder: () => invoke("open_memory_folder"),
   quickNote: (text: string) => invoke<{ saved: boolean; eventAt: string | null; remindAt: string | null }>("quick_note", { text }),
+  /** Log something Hina says without the AI (kept in the chat history). */
+  chatSay: (text: string) => invoke("chat_say", { text }),
   listTimers: () => invoke<Timer[]>("list_timers"),
   cancelTimer: (id: string) => invoke("cancel_timer", { id }),
   startCountdown: (seconds: number, label: string) => invoke<Timer>("start_countdown", { seconds, label }),

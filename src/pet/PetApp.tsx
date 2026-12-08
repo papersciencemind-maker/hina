@@ -15,6 +15,7 @@ import {
   type Timer,
 } from "../api";
 import { line, t } from "../i18n";
+import { funFact } from "../funfacts";
 import { loadSkin } from "../skin/skin";
 import type { LoadedSkin } from "../skin/types";
 import { Markdown, hhmm, stripNotePrefix } from "../chat/Cards";
@@ -336,8 +337,40 @@ export default function PetApp() {
     else say("alarm", { label: timer.label }, 0);
   });
 
+  /** The morning greeting is on screen until then: the day's plan waits for it. */
+  const morningUntil = useRef(0);
+  const afterMorning = (f: () => void) => {
+    const wait = morningUntil.current - Date.now();
+    if (wait > 0) window.setTimeout(f, wait);
+    else f();
+  };
+  // Good morning + encouragement, then the day's fun fact; good night in the evening.
+  useEvent<TaskEvent>("pet://task", (e) => {
+    if (e.kind !== "morning" && e.kind !== "night") return;
+    const s = settingsRef.current;
+    const lang = s?.language ?? "en";
+    const speak = (key: string, vars: Record<string, string | number> = {}) => line(lang, s?.persona ?? "friendly", key, { user, ...vars });
+    if (e.kind === "night") {
+      // Praise for the day, a health tip, then rest: picked separately, so the message changes.
+      const text = [speak("nightPraise"), speak("nightHealth"), speak("nightRest")].join(" ");
+      setBubble({ kind: "say", text, until: Date.now() + 30_000 });
+      void api.chatLogSaid(text, true);
+      return;
+    }
+    const h = new Date().getHours();
+    const hello = `${speak(h < 11 ? "morningHello" : h < 17 ? "afternoonHello" : "eveningHello")} ${speak("cheer")}`;
+    morningUntil.current = Date.now() + 26_000;
+    setBubble({ kind: "say", text: hello, until: Date.now() + 9_000 });
+    void funFact(lang).then((fact) => {
+      const factLine = fact ? speak("funFact", { fact }) : "";
+      if (factLine) window.setTimeout(() => setBubble({ kind: "say", text: factLine, until: Date.now() + 17_000 }), 9_000);
+      void api.chatLogSaid(factLine ? `${hello}\n\n${factLine}` : hello, true);
+    });
+  });
+
   // Task calendar: start time, time's up, morning agenda.
   useEvent<TaskEvent>("pet://task", (e) => {
+    if (e.kind === "morning" || e.kind === "night") return;
     wakeForReminder();
     layer("reaction", "alarm", 6_000);
     if (e.kind === "start") say(e.minutes ? "taskStartFor" : "taskStart", { title: e.title, minutes: e.minutes ?? 0 }, 30_000);
@@ -345,14 +378,18 @@ export default function PetApp() {
     else if (e.kind === "review") {
       // The evening review: a fixed message (no AI); the user answers in the chat.
       const key = e.open.length ? (e.overdue ? "reviewOverdue" : "review") : e.overdue ? "reviewOnlyOverdue" : "reviewAllDone";
-      const text = say(key, { count: e.open.length, list: e.open.join(" · "), done: e.done, overdue: e.overdue }, 30_000);
-      void api.chatLogSaid(text, true);
-    } else {
+      afterMorning(() => {
+        const text = say(key, { count: e.open.length, list: e.open.join(" · "), done: e.done, overdue: e.overdue }, 30_000);
+        void api.chatLogSaid(text, true);
+      });
+    } else if (e.kind === "agenda") {
       // The day's plan: a fixed message (no AI), also kept in the chat and sent as a notification.
       const list = e.titles.join(" · ");
       const key = e.titles.length ? (e.overdue ? "agendaOverdue" : "agenda") : e.overdue ? "agendaOnlyOverdue" : "agendaEmpty";
-      const text = say(key, { count: e.titles.length, list, overdue: e.overdue }, 30_000);
-      void api.chatLogSaid(text, true);
+      afterMorning(() => {
+        const text = say(key, { count: e.titles.length, list, overdue: e.overdue }, 30_000);
+        void api.chatLogSaid(text, true);
+      });
     }
   });
 
@@ -600,8 +637,9 @@ export default function PetApp() {
     if (note !== null) {
       try {
         const r = await api.quickNote(note);
-        if (r.remindAt) say("noteSavedTime", { time: hhmm(r.remindAt) }, 6000);
-        else say("noteSaved", {}, 4000);
+        const said = r.remindAt ? say("noteSavedTime", { time: hhmm(r.remindAt) }, 6000) : say("noteSaved", {}, 4000);
+        // The note is in the chat history: Hina's answer goes with it.
+        void api.chatSay(said);
       } catch (e) {
         setBubble({ kind: "say", text: t(lang, "common.error", { msg: errorText(e) }), until: Date.now() + 8000 });
       }

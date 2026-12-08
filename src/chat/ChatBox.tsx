@@ -23,7 +23,7 @@ import { TaskPanel } from "./TaskPanel";
 import { TimerPanel } from "./TimerPanel";
 import "./chat.css";
 
-type Card =
+type CardBody =
   | { kind: "plan"; plan: OrganizePlan }
   | { kind: "delete"; req: PendingDelete }
   | { kind: "undo"; batch: string; text: string }
@@ -31,6 +31,12 @@ type Card =
   | { kind: "file"; file: OutputFile }
   | { kind: "task"; task: Task; saved: boolean }
   | { kind: "info"; text: string };
+/** `at`: when the card came, so it shows between the messages of that moment. */
+type Card = CardBody & { at: string };
+
+/** A card goes after the messages logged up to this long after it (its own message is
+ * logged just after the card is sent). */
+const CARD_SLACK_MS = 1500;
 
 /** "Mon 8 Dec, 09:00 · 30 min" for a task card. */
 function taskWhen(task: Task, lang: string): string {
@@ -110,6 +116,10 @@ export function ChatBox({ settings, user, avatar, open, onClose, onTyping, onNee
   const [more, setMore] = useState(false);
   /** Scroll position to keep while older messages are added above. */
   const keepScroll = useRef<{ height: number; top: number } | null>(null);
+  /** Follow new messages: on while the list is at (or near) the bottom. */
+  const stickRef = useRef(true);
+  /** Scrolled up: show the "jump to the latest" button. */
+  const [awayFromBottom, setAwayFromBottom] = useState(false);
   const [thinking, setThinking] = useState(false);
   const [tool, setTool] = useState<string | null>(null);
   const [cards, setCards] = useState<Card[]>([]);
@@ -144,6 +154,12 @@ export function ChatBox({ settings, user, avatar, open, onClose, onTyping, onNee
   useEffect(() => {
     void refresh();
   }, [limit]);
+  // Opening the chat shows the latest messages, wherever it was left.
+  useLayoutEffect(() => {
+    if (!open) return;
+    stickRef.current = true;
+    setAwayFromBottom(false);
+  }, [open]);
   useLayoutEffect(() => {
     const el = listRef.current;
     if (!el) return;
@@ -154,11 +170,20 @@ export function ChatBox({ settings, user, avatar, open, onClose, onTyping, onNee
       el.scrollTop = el.scrollHeight - kept.height + kept.top;
       return;
     }
-    el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    if (stickRef.current) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [history, thinking, cards, open]);
+  const toLatest = () => {
+    stickRef.current = true;
+    setAwayFromBottom(false);
+    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
+  };
   const onScroll = () => {
     const el = listRef.current;
-    if (!el || !more || keepScroll.current || el.scrollTop > 40) return;
+    if (!el) return;
+    const away = el.scrollHeight - el.scrollTop - el.clientHeight > 120;
+    stickRef.current = !away;
+    setAwayFromBottom(away);
+    if (!more || keepScroll.current || el.scrollTop > 40) return;
     keepScroll.current = { height: el.scrollHeight, top: el.scrollTop };
     setLimit((n) => n + PAGE);
   };
@@ -169,13 +194,19 @@ export function ChatBox({ settings, user, avatar, open, onClose, onTyping, onNee
     onBusyChange(picking || cards.some((c) => c.kind === "confirm" || c.kind === "delete"));
   }, [cards, picking, onBusyChange]);
 
-  const addCard = (c: Card) => {
-    setCards((cs) => [...cs.filter((x) => x.kind !== "info"), c]);
+  const now = () => new Date().toISOString();
+  const addCard = (c: CardBody) => {
+    stickRef.current = true;
+    setCards((cs) => [...cs.filter((x) => x.kind !== "info"), { ...c, at: now() }]);
     onNeedsAttention();
   };
   const dropCard = (c: Card) => setCards((cs) => cs.filter((x) => x !== c));
-  const replaceCard = (c: Card, next: Card) => setCards((cs) => cs.map((x) => (x === c ? next : x)));
-  const info = (text: string) => setCards((cs) => [...cs.filter((x) => x.kind !== "info"), { kind: "info", text }]);
+  // A card that changes (Add pressed, Undo…) keeps its place.
+  const replaceCard = (c: Card, next: CardBody) => setCards((cs) => cs.map((x) => (x === c ? { ...next, at: c.at } : x)));
+  const info = (text: string) => {
+    stickRef.current = true;
+    setCards((cs) => [...cs.filter((x) => x.kind !== "info"), { kind: "info", text, at: now() }]);
+  };
 
   useEvent("chat://thinking", () => {
     setThinking(true);
@@ -232,6 +263,7 @@ export function ChatBox({ settings, user, avatar, open, onClose, onTyping, onNee
     if (files.length) {
       // Files go with the message; an empty message lets Hina decide (summarize or follow it).
       const names = files.map((f) => f.name).join(" · ");
+      stickRef.current = true;
       setHistory((h) => [...h, { role: "user", text: `📎 ${names}${text ? `\n${text}` : ""}`, at: new Date().toISOString() }]);
       setThinking(true);
       setDraft("");
@@ -245,143 +277,21 @@ export function ChatBox({ settings, user, avatar, open, onClose, onTyping, onNee
     if (note !== null) {
       try {
         const r = await api.quickNote(note);
-        info(r.remindAt ? line(lang, persona, "noteSavedTime", { ...vars, time: hhmm(r.remindAt) }) : line(lang, persona, "noteSaved", vars));
+        // The note and Hina's answer stay in the chat history.
+        stickRef.current = true;
+        await api.chatSay(r.remindAt ? line(lang, persona, "noteSavedTime", { ...vars, time: hhmm(r.remindAt) }) : line(lang, persona, "noteSaved", vars));
       } catch (e) {
         info(t(lang, "common.error", { msg: errorText(e) }));
       }
       return;
     }
+    stickRef.current = true;
     setHistory((h) => [...h, { role: "user", text, at: new Date().toISOString() }]);
     setThinking(true);
     void api.chatSend(text);
   };
 
-  // ---- Daily / Deep thinking, each with its own model ----
-  const deep = settings.chatDeep;
-  // Which providers have a saved key: only ready providers are offered in the model menu.
-  const [keys, setKeys] = useState<Record<string, boolean>>({});
-  useEffect(() => {
-    if (open) void api.apiKeyStatus().then(setKeys).catch(() => {});
-  }, [open, settings.providers]);
-  const routeId = deep ? (settings.routeHeavy ?? settings.routeCasual) : settings.routeCasual;
-  const routeProvider = settings.providers.find((p) => p.id === routeId);
-  const routeModel = (deep ? settings.routeHeavyModel : settings.routeCasualModel) ?? routeProvider?.model;
-  const groups = readyGroups(settings.providers, keys, routeProvider?.id, routeModel ?? undefined);
-  const switchModel = (id: string, model: string) => {
-    void api.updateSettings(deep ? { routeHeavy: id, routeHeavyModel: model } : { routeCasual: id, routeCasualModel: model });
-  };
-
-  /** Hina's words for a failed reply, then the technical message. */
-  const errorLine = (m: ChatEntry) => {
-    const key = { offline: "offline", config: "noProvider", auth: "authError", permission: "permission" }[m.kind ?? ""];
-    const busy = /\b(503|429|overloaded|high demand|UNAVAILABLE|RESOURCE_EXHAUSTED)\b/i.test(m.text);
-    const words = key ? line(lang, persona, key, vars) : busy ? t(lang, "chat.busy") : "";
-    return words ? `${words}\n\n_${m.text}_` : m.text;
-  };
-  const err = (c: Card, msg: string) => replaceCard(c, { kind: "info", text: t(lang, "common.error", { msg }) });
-
-  return (
-    <div
-      className={`chat-box${open ? "" : " hidden"}${deep ? " deep" : ""}`}
-      data-hit={open ? "" : undefined}
-      style={{ "--ui-zoom": settings.uiZoom } as CSSProperties}
-    >
-      {EDGES.map((dir) => (
-        <div
-          key={dir}
-          className={`resize resize-${dir}`}
-          onPointerDown={(e) => {
-            if (e.button !== 0) return;
-            e.preventDefault();
-            e.stopPropagation();
-            void getCurrentWindow().startResizeDragging(dir);
-          }}
-        />
-      ))}
-      <header
-        onPointerDown={(e) => {
-          if (e.button === 0 && !(e.target as HTMLElement).closest("button")) onDragStart();
-        }}
-      >
-        <div className="who">
-          <img className="avatar" src={avatar} alt="" />
-          <div>
-            <strong>Hina</strong>
-            <small>{thinking ? (tool ? t(lang, "chat.tool", { name: tool }) : t(lang, "chat.typing")) : t(lang, "chat.online")}</small>
-          </div>
-        </div>
-        <div className="tools">
-          <button
-            className={panel === "tasks" ? "on" : ""}
-            title={t(lang, panel === "tasks" ? "tasks.close" : "tasks.open")}
-            onClick={() => toggle("tasks")}
-          >
-            📅
-          </button>
-          <button
-            className={`badged${panel === "timers" ? " on" : ""}`}
-            title={t(lang, panel === "timers" ? "tasks.close" : "timers.open")}
-            onClick={() => toggle("timers")}
-          >
-            ⏱️
-            {countdowns > 0 && <span className="badge">{countdowns}</span>}
-          </button>
-          <button title={t(lang, "chat.clear")} onClick={() => void api.chatReset()}>
-            🧹
-          </button>
-          <button
-            className={settings.chatPinned ? "on" : ""}
-            title={t(lang, settings.chatPinned ? "chat.unpin" : "chat.pin")}
-            onClick={() => void api.updateSettings({ chatPinned: !settings.chatPinned })}
-          >
-            📌
-          </button>
-          <button title={t(lang, "chat.minimize")} onClick={onClose}>
-            —
-          </button>
-        </div>
-      </header>
-      <div className="mode-bar">
-        <div className="mode-toggle" role="radiogroup">
-          <button
-            className={deep ? "" : "on"}
-            title={t(lang, "chat.dailyHint")}
-            onClick={() => deep && void api.updateSettings({ chatDeep: false })}
-          >
-            ☕ {t(lang, "chat.daily")}
-          </button>
-          <button
-            className={deep ? "on" : ""}
-            title={t(lang, "chat.deepHint")}
-            onClick={() => !deep && void api.updateSettings({ chatDeep: true })}
-          >
-            🧠 {t(lang, "chat.deep")}
-          </button>
-        </div>
-        <ModelMenu
-          groups={groups}
-          currentId={routeProvider?.id}
-          currentModel={routeModel ?? undefined}
-          title={t(lang, "ai.model")}
-          emptyText={t(lang, "chat.noModels")}
-          onPick={switchModel}
-        />
-      </div>
-
-      {panel !== "chat" ? (
-        <div className="task-wrap" onKeyDown={(e) => e.key === "Escape" && setPanel("chat")}>
-          {panel === "tasks" ? <TaskPanel lang={lang} /> : <TimerPanel lang={lang} />}
-        </div>
-      ) : (
-      <>
-      <div className="chat-list" ref={listRef} onScroll={onScroll}>
-        {history.length > 0 && (
-          <div className="history-edge">{more ? t(lang, keepScroll.current ? "chat.loadingOlder" : "chat.older") : t(lang, "chat.start")}</div>
-        )}
-        {history.filter((m) => m.role !== "divider").length === 0 && cards.length === 0 && (
-          <div className="chat-empty">{t(lang, "chat.empty")}</div>
-        )}
-        {history.map((m, i) => {
+  const entryView = (m: ChatEntry, i: number) => {
           const time = new Date(m.at);
           const clock = time.toLocaleTimeString(localeOf(lang), { hour: "2-digit", minute: "2-digit" });
           const newDay = i === 0 || dayKey(history[i - 1].at) !== dayKey(m.at);
@@ -423,8 +333,9 @@ export function ChatBox({ settings, user, avatar, open, onClose, onTyping, onNee
               )}
             </div>
           );
-        })}
-        {cards.map((c, i) => (
+        };
+
+  const cardView = (c: Card, i: number) => (
           <div key={`card-${i}`} className="row-msg assistant">
             <img className="avatar small" src={avatar} alt="" />
             <div className="msg assistant card">
@@ -559,7 +470,153 @@ export function ChatBox({ settings, user, avatar, open, onClose, onTyping, onNee
               )}
             </div>
           </div>
-        ))}
+        );
+
+  // Messages and cards in time order: each card after the message it answers.
+  const timeline: ({ kind: "entry"; m: ChatEntry; i: number } | { kind: "card"; c: Card; i: number })[] = [];
+  {
+    let ci = 0;
+    history.forEach((m, i) => {
+      while (ci < cards.length && Date.parse(cards[ci].at) + CARD_SLACK_MS < Date.parse(m.at)) {
+        timeline.push({ kind: "card", c: cards[ci], i: ci });
+        ci++;
+      }
+      timeline.push({ kind: "entry", m, i });
+    });
+    for (; ci < cards.length; ci++) timeline.push({ kind: "card", c: cards[ci], i: ci });
+  }
+
+  // ---- Daily / Deep thinking, each with its own model ----
+  const deep = settings.chatDeep;
+  // Which providers have a saved key: only ready providers are offered in the model menu.
+  const [keys, setKeys] = useState<Record<string, boolean>>({});
+  useEffect(() => {
+    if (open) void api.apiKeyStatus().then(setKeys).catch(() => {});
+  }, [open, settings.providers]);
+  const routeId = deep ? (settings.routeHeavy ?? settings.routeCasual) : settings.routeCasual;
+  const routeProvider = settings.providers.find((p) => p.id === routeId);
+  const routeModel = (deep ? settings.routeHeavyModel : settings.routeCasualModel) ?? routeProvider?.model;
+  const groups = readyGroups(settings.providers, keys, routeProvider?.id, routeModel ?? undefined);
+  const switchModel = (id: string, model: string) => {
+    void api.updateSettings(deep ? { routeHeavy: id, routeHeavyModel: model } : { routeCasual: id, routeCasualModel: model });
+  };
+
+  /** Hina's words for a failed reply, then the technical message. */
+  const errorLine = (m: ChatEntry) => {
+    const key = { offline: "offline", config: "noProvider", auth: "authError", permission: "permission" }[m.kind ?? ""];
+    const busy = /\b(503|429|overloaded|high demand|UNAVAILABLE|RESOURCE_EXHAUSTED)\b/i.test(m.text);
+    const words = key ? line(lang, persona, key, vars) : busy ? t(lang, "chat.busy") : "";
+    return words ? `${words}\n\n_${m.text}_` : m.text;
+  };
+  const err = (c: Card, msg: string) => replaceCard(c, { kind: "info", text: t(lang, "common.error", { msg }) });
+
+  return (
+    <div
+      className={`chat-box${open ? "" : " hidden"}${deep ? " deep" : ""}`}
+      data-hit={open ? "" : undefined}
+      style={{ "--ui-zoom": settings.uiZoom } as CSSProperties}
+    >
+      {EDGES.map((dir) => (
+        <div
+          key={dir}
+          className={`resize resize-${dir}`}
+          onPointerDown={(e) => {
+            if (e.button !== 0) return;
+            e.preventDefault();
+            e.stopPropagation();
+            void getCurrentWindow().startResizeDragging(dir);
+          }}
+        />
+      ))}
+      <header
+        onPointerDown={(e) => {
+          if (e.button === 0 && !(e.target as HTMLElement).closest("button")) onDragStart();
+        }}
+      >
+        <div className="who">
+          <img className="avatar" src={avatar} alt="" />
+          <div>
+            <strong>Hina</strong>
+            <small>{thinking ? (tool ? t(lang, "chat.tool", { name: tool }) : t(lang, "chat.typing")) : t(lang, "chat.online")}</small>
+          </div>
+        </div>
+        <div className="tools">
+          <button
+            className={panel === "tasks" ? "on" : ""}
+            title={t(lang, panel === "tasks" ? "tasks.close" : "tasks.open")}
+            onClick={() => toggle("tasks")}
+          >
+            📅
+          </button>
+          <button
+            className={`badged${panel === "timers" ? " on" : ""}`}
+            title={t(lang, panel === "timers" ? "tasks.close" : "timers.open")}
+            onClick={() => toggle("timers")}
+          >
+            ⏱️
+            {countdowns > 0 && <span className="badge">{countdowns}</span>}
+          </button>
+          <button title={t(lang, "chat.clear")} onClick={() => void api.chatReset()}>
+            🧹
+          </button>
+          <button
+            className={settings.chatPinned ? "on" : ""}
+            title={t(lang, settings.chatPinned ? "chat.unpin" : "chat.pin")}
+            onClick={() => void api.updateSettings({ chatPinned: !settings.chatPinned })}
+          >
+            📌
+          </button>
+          <button title={t(lang, "chat.minimize")} onClick={onClose}>
+            —
+          </button>
+        </div>
+      </header>
+      <div className="mode-bar">
+        <div className="mode-toggle" role="radiogroup">
+          <button
+            className={deep ? "" : "on"}
+            title={t(lang, "chat.dailyHint")}
+            onClick={() => deep && void api.updateSettings({ chatDeep: false })}
+          >
+            ☕ {t(lang, "chat.daily")}
+          </button>
+          <button
+            className={deep ? "on" : ""}
+            title={t(lang, "chat.deepHint")}
+            onClick={() => !deep && void api.updateSettings({ chatDeep: true })}
+          >
+            🧠 {t(lang, "chat.deep")}
+          </button>
+        </div>
+        <ModelMenu
+          groups={groups}
+          currentId={routeProvider?.id}
+          currentModel={routeModel ?? undefined}
+          title={t(lang, "ai.model")}
+          emptyText={t(lang, "chat.noModels")}
+          onPick={switchModel}
+        />
+      </div>
+
+      {panel !== "chat" ? (
+        <div className="task-wrap" onKeyDown={(e) => e.key === "Escape" && setPanel("chat")}>
+          {panel === "tasks" ? <TaskPanel lang={lang} /> : <TimerPanel lang={lang} />}
+        </div>
+      ) : (
+      <>
+      <div className="chat-list" ref={listRef} onScroll={onScroll}>
+        {history.length > 0 && (
+          <div className="history-edge">{more ? t(lang, keepScroll.current ? "chat.loadingOlder" : "chat.older") : t(lang, "chat.start")}</div>
+        )}
+        {history.filter((m) => m.role !== "divider").length === 0 && cards.length === 0 && (
+          <div className="chat-empty">{t(lang, "chat.empty")}</div>
+        )}
+        {timeline.map((x) => (x.kind === "entry" ? entryView(x.m, x.i) : cardView(x.c, x.i)))}
+        {awayFromBottom && (
+          <button type="button" className="jump-latest" onClick={toLatest} aria-label={t(lang, "chat.toLatest")} title={t(lang, "chat.toLatest")}>
+            ↓
+          </button>
+        )}
         {thinking && (
           <div className="row-msg assistant">
             <img className="avatar small" src={avatar} alt="" />

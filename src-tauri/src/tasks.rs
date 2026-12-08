@@ -34,6 +34,10 @@ pub struct TaskBook {
     pub agenda_date: Option<String>,
     /// Day the evening review was last given.
     pub review_date: Option<String>,
+    /// Day the morning greeting (with the fun fact) was last given.
+    pub morning_date: Option<String>,
+    /// Day the good-night message was last given.
+    pub night_date: Option<String>,
 }
 
 /// What Hina should say.
@@ -48,6 +52,10 @@ pub enum TaskEvent {
     Agenda { titles: Vec<String>, overdue: usize },
     /// Evening review: today's tasks not done yet, how many were done, older ones still open.
     Review { open: Vec<String>, done: usize, overdue: usize },
+    /// Good morning, a word of encouragement and the day's fun fact (worded by the pet window).
+    Morning,
+    /// Good night: time to rest, look after yourself, you did well today.
+    Night,
 }
 
 /// The evening review is skipped when Hina wasn't running within this long after its time.
@@ -176,6 +184,30 @@ impl TaskBook {
         (open.len() + done + overdue > 0).then_some(TaskEvent::Review { open, done, overdue })
     }
 
+    /// The morning greeting, once a day: when Hina was opened today (`opened`) or once
+    /// `morning_at` has passed, whichever is first. Held back while `quiet`.
+    pub fn morning(&mut self, now: DateTime<Local>, quiet: bool, morning_at: Option<NaiveTime>, opened: bool) -> Option<TaskEvent> {
+        let today_s = now.date_naive().format("%Y-%m-%d").to_string();
+        let time_reached = morning_at.is_some_and(|t| now.time() >= t);
+        if quiet || !(opened || time_reached) || self.morning_date.as_deref() == Some(&today_s) {
+            return None;
+        }
+        self.morning_date = Some(today_s);
+        Some(TaskEvent::Morning)
+    }
+
+    /// The good-night message, once a day at `night_at` (held back while `quiet`; skipped when
+    /// Hina wasn't running within a few hours of it).
+    pub fn night(&mut self, now: DateTime<Local>, quiet: bool, night_at: Option<NaiveTime>) -> Option<TaskEvent> {
+        let at = night_at?;
+        let today_s = now.date_naive().format("%Y-%m-%d").to_string();
+        if quiet || now.time() < at || self.night_date.as_deref() == Some(&today_s) {
+            return None;
+        }
+        self.night_date = Some(today_s);
+        (now.time() - at <= Duration::minutes(REVIEW_WINDOW_MIN)).then_some(TaskEvent::Night)
+    }
+
     /// Advance the clock: returns what Hina should announce. `quiet` (Do Not Disturb, quiet hours)
     /// holds back the day's plan; start and end announcements were asked for, so they still come.
     /// The day's plan comes once a day: when Hina was opened today (`opened`) or once
@@ -223,6 +255,23 @@ mod tests {
 
     const EIGHT: Option<NaiveTime> = NaiveTime::from_hms_opt(8, 0, 0);
     use chrono::TimeZone;
+
+    #[test]
+    fn morning_and_night_once_a_day() {
+        let mut b = TaskBook::default();
+        let seven = NaiveTime::from_hms_opt(7, 0, 0);
+        assert_eq!(b.morning(at(8, 6, 0), false, seven, false), None);
+        assert_eq!(b.morning(at(8, 6, 0), true, seven, true), None, "held back in quiet hours");
+        assert_eq!(b.morning(at(8, 6, 30), false, seven, true), Some(TaskEvent::Morning), "first open");
+        assert_eq!(b.morning(at(8, 7, 0), false, seven, false), None, "once a day");
+        assert_eq!(b.morning(at(9, 7, 0), false, seven, false), Some(TaskEvent::Morning), "at the time");
+        let ten = NaiveTime::from_hms_opt(22, 0, 0);
+        assert_eq!(b.night(at(8, 21, 59), false, ten), None);
+        assert_eq!(b.night(at(8, 22, 0), false, ten), Some(TaskEvent::Night));
+        assert_eq!(b.night(at(8, 22, 30), false, ten), None);
+        assert_eq!(b.night(at(9, 23, 59), false, ten), Some(TaskEvent::Night));
+        assert_eq!(b.night(at(10, 23, 59), false, None), None, "off");
+    }
 
     fn at(d: u32, h: u32, m: u32) -> DateTime<Local> {
         Local.with_ymd_and_hms(2026, 12, d, h, m, 0).unwrap()

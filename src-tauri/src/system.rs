@@ -17,6 +17,16 @@ pub fn set_autostart(app: &AppHandle, on: bool) -> Result<(), String> {
     r.map_err(|e| format!("couldn't change starting at login: {e}"))
 }
 
+/// At launch, when starting at login is on, write the autostart entry again: this puts it
+/// back if it went missing and points it at where Hina is now (an AppImage that moved, a
+/// reinstall). Dev builds skip it so the entry never points at a build folder.
+pub fn refresh_autostart(app: &AppHandle, on: bool) -> Result<(), String> {
+    if !on || cfg!(debug_assertions) {
+        return Ok(());
+    }
+    app.autolaunch().enable().map_err(|e| format!("couldn't update starting at login: {e}"))
+}
+
 /// Use `keys` (like "Ctrl+Alt+H") as the chat shortcut; empty turns it off.
 pub fn set_hotkey(app: &AppHandle, keys: &str) -> Result<(), String> {
     let gs = app.global_shortcut();

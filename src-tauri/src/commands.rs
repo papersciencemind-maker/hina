@@ -621,7 +621,19 @@ pub fn open_memory_folder(app: AppHandle, state: State<'_, AppState>) -> Res<()>
 
 #[tauri::command]
 pub fn quick_note(app: AppHandle, text: String) -> Res<serde_json::Value> {
-    chat::quick_note(&app, &text)
+    let r = chat::quick_note(&app, &text)?;
+    // A note the user typed stays in the chat log, like any message (not the AI's notes).
+    chat::log_user(&app, &format!("📝 {text}"));
+    Ok(r)
+}
+
+/// Something Hina says without the AI (e.g. "Noted!" after a quick note), kept in the chat log.
+#[tauri::command]
+pub fn chat_say(app: AppHandle, text: String) {
+    let text: String = text.chars().take(2000).collect();
+    if !text.trim().is_empty() {
+        chat::log_said(&app, &text);
+    }
 }
 
 #[tauri::command]

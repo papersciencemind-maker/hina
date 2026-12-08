@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   api,
   errorText,
@@ -18,6 +19,45 @@ import { hotkeyOf } from "./hotkey";
 import { ZOOM_MAX, ZOOM_MIN, stepZoom, useZoomKeys } from "../zoom";
 import "./settings.css";
 
+type ResizeDir = "North" | "South" | "East" | "West" | "NorthEast" | "NorthWest" | "SouthEast" | "SouthWest";
+const EDGES: ResizeDir[] = ["North", "South", "East", "West", "NorthEast", "NorthWest", "SouthEast", "SouthWest"];
+
+/** The window's own frame: resize edges and a blue title bar (it has no system frame). */
+function Frame({ lang, children }: { lang: string; children?: ReactNode }) {
+  const win = getCurrentWindow();
+  const L = (k: string) => t(lang, k);
+  return (
+    <div className="settings-win">
+      {EDGES.map((dir) => (
+        <div
+          key={dir}
+          className={`resize resize-${dir}`}
+          onPointerDown={(e) => {
+            if (e.button !== 0) return;
+            e.preventDefault();
+            void win.startResizeDragging(dir);
+          }}
+        />
+      ))}
+      <header className="titlebar" data-tauri-drag-region>
+        <span className="titlebar-title" data-tauri-drag-region>
+          {L("settings.title")}
+        </span>
+        <button type="button" aria-label={L("settings.minimize")} title={L("settings.minimize")} onClick={() => void win.minimize()}>
+          –
+        </button>
+        <button type="button" aria-label={L("settings.maximize")} title={L("settings.maximize")} onClick={() => void win.toggleMaximize()}>
+          ▢
+        </button>
+        <button type="button" className="close" aria-label={L("settings.close")} title={L("settings.close")} onClick={() => void win.close()}>
+          ✕
+        </button>
+      </header>
+      {children}
+    </div>
+  );
+}
+
 const TABS = ["general", "routine", "ai", "plugins", "permissions", "profile", "skins", ...(import.meta.env.DEV ? ["calibrate"] : [])];
 
 export default function SettingsApp() {
@@ -32,7 +72,9 @@ export default function SettingsApp() {
 
   const flashTimer = useRef<number | undefined>(undefined);
 
-  if (!settings) return null;
+  // The frame (title bar, close button) shows while the settings load: the window has no
+  // system frame of its own.
+  if (!settings) return <Frame lang="en" />;
   const lang = settings.language;
   const L = (k: string, v?: Record<string, string | number>) => t(lang, k, v);
   const update = async (patch: Partial<Settings>) => {
@@ -52,27 +94,29 @@ export default function SettingsApp() {
   };
 
   return (
-    <div className="settings" style={{ "--ui-zoom": settings.uiZoom } as CSSProperties}>
-      <nav>
-        <h1>💙 Hina</h1>
-        {TABS.map((id) => (
-          <button key={id} className={tab === id ? "active" : ""} onClick={() => setTab(id)}>
-            {L(`tab.${id}`)}
-          </button>
-        ))}
-      </nav>
-      <main>
-        {flash && <div className="flash">{flash}</div>}
-        {tab === "general" && <General s={settings} L={L} update={update} />}
-        {tab === "routine" && <RoutineTab s={settings} L={L} update={update} />}
-        {tab === "ai" && <AiTab s={settings} L={L} update={update} report={report} />}
-        {tab === "plugins" && <PluginsTab L={L} report={report} />}
-        {tab === "permissions" && <Permissions s={settings} L={L} report={report} />}
-        {tab === "profile" && <ProfileTab s={settings} L={L} report={report} update={update} />}
-        {tab === "skins" && <Skins s={settings} L={L} update={update} />}
-        {tab === "calibrate" && <Calibrator skinId={settings.skin} L={L} report={report} />}
-      </main>
-    </div>
+    <Frame lang={lang}>
+      <div className="settings" style={{ "--ui-zoom": settings.uiZoom } as CSSProperties}>
+        <nav>
+          <h1>💙 Hina</h1>
+          {TABS.map((id) => (
+            <button key={id} className={tab === id ? "active" : ""} onClick={() => setTab(id)}>
+              {L(`tab.${id}`)}
+            </button>
+          ))}
+        </nav>
+        <main>
+          {flash && <div className="flash">{flash}</div>}
+          {tab === "general" && <General s={settings} L={L} update={update} />}
+          {tab === "routine" && <RoutineTab s={settings} L={L} update={update} />}
+          {tab === "ai" && <AiTab s={settings} L={L} update={update} report={report} />}
+          {tab === "plugins" && <PluginsTab L={L} report={report} />}
+          {tab === "permissions" && <Permissions s={settings} L={L} report={report} />}
+          {tab === "profile" && <ProfileTab s={settings} L={L} report={report} update={update} />}
+          {tab === "skins" && <Skins s={settings} L={L} update={update} />}
+          {tab === "calibrate" && <Calibrator skinId={settings.skin} L={L} report={report} />}
+        </main>
+      </div>
+    </Frame>
   );
 }
 
@@ -264,6 +308,44 @@ function RoutineTab({ s, L, update }: { s: Settings; L: L; update: (p: Partial<S
       </table>
       <small>{L("routine.healthHint")}</small>
 
+      <h2>{L("routine.daily")}</h2>
+      <label className="check">
+        <input type="checkbox" checked={s.morningAtStart} onChange={(e) => update({ morningAtStart: e.target.checked })} />
+        {L("routine.morningAtStart")}
+      </label>
+      <div className="check">
+        <input
+          type="checkbox"
+          checked={s.morningTime !== null}
+          onChange={(e) => update({ morningTime: e.target.checked ? "07:00" : null })}
+          aria-label={L("routine.morningAt")}
+        />
+        {L("routine.morningAt")}
+        <input
+          type="time"
+          value={s.morningTime ?? "07:00"}
+          disabled={s.morningTime === null}
+          onChange={(e) => e.target.value && update({ morningTime: e.target.value })}
+        />
+      </div>
+      <small>{L("routine.morningHint")}</small>
+      <div className="check">
+        <input
+          type="checkbox"
+          checked={s.nightTime !== null}
+          onChange={(e) => update({ nightTime: e.target.checked ? "22:00" : null })}
+          aria-label={L("routine.nightAt")}
+        />
+        {L("routine.nightAt")}
+        <input
+          type="time"
+          value={s.nightTime ?? "22:00"}
+          disabled={s.nightTime === null}
+          onChange={(e) => e.target.value && update({ nightTime: e.target.value })}
+        />
+      </div>
+      <small>{L("routine.nightHint")}</small>
+
       <h2>{L("routine.dayPlan")}</h2>
       <label className="check">
         <input type="checkbox" checked={s.agendaAtStart} onChange={(e) => update({ agendaAtStart: e.target.checked })} />
@@ -301,6 +383,15 @@ function RoutineTab({ s, L, update }: { s: Settings; L: L; update: (p: Partial<S
         />
       </div>
       <small>{L("routine.reviewHint")}</small>
+      <label>
+        {L("routine.taskDetect")}
+        <select value={s.taskDetect} onChange={(e) => update({ taskDetect: e.target.value as Settings["taskDetect"] })}>
+          <option value="auto">{L("routine.taskDetectAuto")}</option>
+          <option value="always">{L("routine.taskDetectAlways")}</option>
+          <option value="off">{L("routine.taskDetectOff")}</option>
+        </select>
+      </label>
+      <small>{L("routine.taskDetectHint")}</small>
 
     </section>
   );

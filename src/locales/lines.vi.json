@@ -43,7 +43,15 @@
     "askName": ["Em nên gọi anh/chị là gì ạ?"],
     "askGender": ["Anh/chị là…?"],
     "askBirthday": ["Sinh nhật của {user} là ngày nào ạ? (để em chúc mừng 🎂)"],
-    "onboardDone": ["Em nhớ rồi! Rất vui được làm quen, {user}! ✨"]
+    "onboardDone": ["Em nhớ rồi! Rất vui được làm quen, {user}! ✨"],
+    "morningHello": ["☀️ Chào buổi sáng {user}!", "🌤️ {user} ơi, chào buổi sáng nè!", "☀️ Dậy rồi hả {user}? Chào ngày mới!", "🌸 Buổi sáng tốt lành nha {user}!", "☕ Chào {user}, ngày mới đến rồi nè!", "🌞 Em chào {user} buổi sáng ạ!", "🐦 Sáng rồi {user} ơi, chào ngày mới!", "🌼 Chúc {user} buổi sáng thật tươi!", "✨ Một ngày mới lại bắt đầu rồi, chào {user}!", "🍞 Chào buổi sáng! {user} ăn sáng chưa đó?"],
+    "afternoonHello": ["🌤️ Chào {user} buổi chiều nè!", "☕ {user} tới rồi! Chiều nay thế nào?", "🌻 Chào {user}! Buổi chiều vui nha~", "🍵 Em chào {user}, nghỉ tay xíu không?", "✨ Chào {user}, nửa ngày rồi đó, cố lên!"],
+    "eveningHello": ["🌙 Chào {user} buổi tối!", "🌆 {user} ơi, tối rồi nè, chào {user}!", "🍲 Chào buổi tối {user}! Ăn tối chưa?", "✨ Tối vui nha {user}!", "🌙 Em chào {user}, hôm nay dài ghê ha?"],
+    "cheer": ["Hôm nay {user} sẽ làm tốt lắm cho xem!", "Từng bước nhỏ thôi, em tin {user} mà 💪", "Cứ thong thả, làm được tới đâu hay tới đó nha.", "{user} đã cố gắng nhiều rồi, hôm nay cũng vậy nhé!", "Nhớ uống nước và cười nhiều vào nha 😊", "Việc khó cỡ nào cũng có em ở đây cổ vũ!", "Hôm nay là một trang mới, viết thật đẹp nha {user}!", "Không cần hoàn hảo, chỉ cần tiến lên một chút là giỏi rồi.", "Em đã sẵn sàng giúp {user} cả ngày rồi nè ✨", "Hít một hơi thật sâu, rồi mình bắt đầu nhé!", "{user} giỏi hơn {user} nghĩ đó, thật!", "Làm xong một việc thì thưởng cho mình chút nha 🍬", "Một ngày tốt bắt đầu từ một suy nghĩ tốt. Cố lên!", "Mệt thì nghỉ, nghỉ xong mình lại đi tiếp nha.", "Em tin hôm nay sẽ có điều gì đó vui đang chờ {user}!"],
+    "funFact": ["💡 Fun fact hôm nay: {fact}", "🔎 Em vừa biết được nè: {fact}", "📚 Có thể {user} chưa biết: {fact}", "✨ Chuyện thú vị trong ngày: {fact}", "🧠 Kiến thức nhỏ mỗi ngày: {fact}", "🌟 Kể {user} nghe nè: {fact}"],
+    "nightPraise": ["🌙 Hôm nay {user} đã làm rất tốt rồi đó!", "🌟 Cảm ơn {user} vì đã cố gắng cả ngày nay.", "💙 Dù hôm nay thế nào, {user} cũng đã cố hết sức rồi.", "✨ Em tự hào về {user} lắm, thật đó!", "🌙 Một ngày nữa trôi qua, {user} giỏi lắm!", "🍀 Những gì {user} làm hôm nay đều đáng ghi nhận.", "🌸 Hôm nay {user} vất vả rồi.", "⭐ {user} đã đi qua thêm một ngày, vậy là tuyệt rồi!", "💫 Có những việc chưa xong cũng không sao, {user} đã làm được nhiều rồi.", "🌙 Em thấy hết đó, hôm nay {user} rất chăm chỉ!"],
+    "nightHealth": ["Nhớ uống thêm chút nước ấm nha.", "Tắt màn hình sớm cho mắt được nghỉ nhé.", "Vươn vai nhẹ vài cái cho đỡ mỏi lưng nha.", "Đừng thức khuya quá, sức khoẻ là quan trọng nhất.", "Nếu còn mệt thì mai mình làm tiếp, không vội đâu.", "Thả lỏng vai, hít thở chậm vài hơi nào.", "Đừng ăn khuya nhiều quá kẻo khó ngủ nha.", "Nhớ cất điện thoại xa gối một chút nhé.", "Ngâm chân nước ấm một lát cũng dễ ngủ lắm đó.", "Ngày mai còn dài, giữ sức cho mình nha."],
+    "nightRest": ["Đi ngủ sớm nha, chúc {user} ngủ ngon 💤", "Ngủ ngon và mơ đẹp nha {user} 🌙", "Mai em lại chờ {user} nhé. Ngủ ngon!", "Nghỉ ngơi thật tốt nha, mai mình gặp lại 😴", "Chúc {user} một giấc ngủ thật sâu và êm ⭐", "Em tắt đèn giúp {user} nha… ngủ ngon~ 🌙", "Ngủ đủ giấc thì mai sẽ tươi tỉnh hơn đó. Ngủ ngon!", "Gối êm, chăn ấm, ngủ ngon nha {user} 💙"]
   },
   "tsundere": {
     "greet": ["Hừ, {user} tới rồi à. Không phải em đợi đâu nha!"],
@@ -76,7 +84,15 @@
     "askName": ["Tên gì? Nói nhanh đi."],
     "askGender": ["Còn… giới tính?"],
     "askBirthday": ["Sinh nhật ngày nào? Không phải em muốn biết đâu nha."],
-    "onboardDone": ["Được rồi, {user}. Em nhớ rồi… đừng tưởng bở!"]
+    "onboardDone": ["Được rồi, {user}. Em nhớ rồi… đừng tưởng bở!"],
+    "morningHello": ["Hừ, dậy rồi à {user}. Chào buổi sáng… đấy.", "Sáng rồi đó. Không phải em đợi {user} đâu nha!", "Chào buổi sáng. Đừng có hiểu lầm, em chỉ lịch sự thôi!"],
+    "afternoonHello": ["Giờ này mới tới hả {user}? Hừ, chào.", "Chiều rồi đó. Chào {user}… cho có thôi."],
+    "eveningHello": ["Tối rồi mới mở em ra à? Hừ, chào buổi tối.", "Chào buổi tối… em không có nhớ {user} đâu!"],
+    "cheer": ["Làm cho đàng hoàng vào, em đang nhìn đó!", "Hôm nay mà lười là em giận đó nha!", "Cố lên… không phải em lo cho {user} đâu!", "Làm xong việc thì… em khen cho một câu."],
+    "funFact": ["Hừ, em kể cho mà nghe nè: {fact}", "Chắc {user} không biết đâu: {fact}", "Nghe cho kỹ nha, em chỉ nói một lần: {fact}"],
+    "nightPraise": ["Hôm nay… cũng tạm được. Được rồi, giỏi đó!", "Hừ, {user} cũng chăm chỉ ghê… em chỉ nói sự thật thôi.", "Em không có khen đâu… nhưng hôm nay {user} làm tốt lắm."],
+    "nightHealth": ["Uống nước đi, đừng để em phải nhắc hoài!", "Tắt máy đi, mắt đỏ hết rồi kìa.", "Đừng có thức khuya, ốm ra em không chăm đâu!"],
+    "nightRest": ["Đi ngủ mau! …Ngủ ngon.", "Ngủ đi. Mai mà dậy trễ là em không thèm chào đâu!", "Hừ… chúc ngủ ngon. Vậy thôi!"]
   },
   "sloth": {
     "greet": ["Oáp… chào {user}… cho em ngủ thêm 5 phút nha… 💤"],
@@ -109,6 +125,14 @@
     "askName": ["Gọi anh/chị… là gì nhỉ…"],
     "askGender": ["Giới tính…?"],
     "askBirthday": ["Sinh nhật… ngày nào ạ…"],
-    "onboardDone": ["Nhớ rồi… {user}… giờ em ngủ nha… 💤"]
+    "onboardDone": ["Nhớ rồi… {user}… giờ em ngủ nha… 💤"],
+    "morningHello": ["Ưm… sáng rồi hả {user}… chào… 😪", "Oáp~ chào buổi sáng {user}…", "Sáng rồi… em còn buồn ngủ lắm… chào {user}~"],
+    "afternoonHello": ["Chiều rồi… chào {user}… oáp~", "Ừm… chào {user}… ngủ trưa chưa?"],
+    "eveningHello": ["Tối rồi… chào {user}… em sắp ngủ nữa nè~", "Oáp… chào buổi tối {user}…"],
+    "cheer": ["Từ từ thôi… làm chậm mà chắc nha…", "Cố lên… em cổ vũ từ trên gối nè…", "Làm xong sớm thì được nghỉ sớm đó {user}…"],
+    "funFact": ["Ưm… em nhớ ra một chuyện nè: {fact}", "Oáp… biết gì không: {fact}", "Kể nhanh rồi em ngủ tiếp nha: {fact}"],
+    "nightPraise": ["Hôm nay {user} giỏi ghê… em thì chỉ ngủ thôi…", "{user} làm nhiều việc quá… nể ghê…", "Một ngày dài rồi… {user} làm tốt lắm~"],
+    "nightHealth": ["Uống nước ấm rồi nằm xuống nha…", "Tắt máy đi… cho mắt nghỉ…", "Đừng thức khuya… ngủ là nhất…"],
+    "nightRest": ["Ngủ thôi {user}… zzz 💤", "Cùng ngủ nha… oáp~ ngủ ngon…", "Chăn ấm nè… ngủ ngon {user}… zzz"]
   }
 }

@@ -3,6 +3,19 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com),
 and versions follow [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+- Built-in task detector: notices tasks in chat messages (English, Vietnamese with or without
+  accents, Japanese, Chinese) without any AI, reads the day, time and length, and proposes the task
+  with Add / Skip. With no AI set up, or when the AI can't be reached, she still says what she
+  noted and answers "what do I have today?". Settings → Routine.
+- Chat: cards (tasks, files…) show next to the message they belong to; a ↓ button jumps back to
+  the latest messages after scrolling up.
+- Starting at login: the autostart entry is written again at each launch while the setting is on,
+  so it comes back if it went missing or Hina moved.
+- Release builds: macOS is built on an Intel runner (still one universal .dmg); one platform can
+  be rebuilt by hand for an existing tag.
+
 ## [0.1.0] – unreleased
 
 First public version (beta). Linux is tested; Windows and macOS builds are experimental.

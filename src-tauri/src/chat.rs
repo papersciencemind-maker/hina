@@ -819,6 +819,14 @@ pub fn report_error(app: &AppHandle, e: ChatError) {
     let _ = app.emit("chat://error", e);
 }
 
+/// A message the user wrote outside the chat turn (a quick note): kept in the chat log.
+pub fn log_user(app: &AppHandle, text: &str) {
+    let st = state(app);
+    if let Err(e) = history::append(&st.data_dir, &history::Entry::new("user", text)) {
+        eprintln!("[history] {e}");
+    }
+}
+
 /// A message Hina says without the AI (e.g. the daily plan): kept in the chat log.
 pub fn log_said(app: &AppHandle, text: &str) {
     let st = state(app);
@@ -883,10 +891,150 @@ async fn digest(app: &AppHandle, msgs: &[Msg]) -> Result<(), ChatError> {
 }
 
 pub async fn send(app: AppHandle, text: String) {
-    send_msg(app, Msg::user(text)).await
+    let Some((msg, fallback)) = detect_task(&app, &text) else {
+        return; // answered without the AI
+    };
+    send_msg(app, msg, fallback).await
 }
 
-async fn send_msg(app: AppHandle, msg: Msg) {
+/// The built-in task detector (see [`crate::intent`]). It runs when no AI is set up or the AI
+/// runs on this computer (setting "auto"), always, or never. A task it finds is shown as a card
+/// with Add / Skip. With no AI it also answers "what's on today?" itself. When it doesn't run
+/// first (a cloud AI in "auto"), it is kept for when the AI fails. Returns the message to send
+/// to the AI and what Hina does herself if the AI fails, or `None` when Hina has already
+/// answered.
+fn detect_task(app: &AppHandle, text: &str) -> Option<(Msg, Option<Fallback>)> {
+    use crate::intent::{self, Intent};
+    let st = state(app);
+    let s = st.settings();
+    let provider = s.route(s.chat_deep);
+    if s.task_detect == "off" {
+        return Some((Msg::user(text), None));
+    }
+    // Before the AI answers, or only if it fails.
+    let first = s.task_detect == "always" || provider.as_ref().is_none_or(|p| runs_locally(&p.base_url));
+    let mut msg = Msg::user(text);
+    let now = Local::now();
+    let d = intent::detect(text, now);
+    let answer_here = |msg: Msg, reply: String| {
+        push(&st, msg);
+        log_said(app, &reply);
+        None
+    };
+    match (d.intent, d.task) {
+        (Intent::Add, Some(task)) if d.confidence >= intent::ADD_THRESHOLD => {
+            let Ok(task) = tasks::validate(task) else { return Some((msg, None)) };
+            let line = |offline| local_line(&s.language, LocalLine::Proposed { task: task.clone(), today: now.date_naive(), offline });
+            if !first {
+                return Some((msg, Some(Fallback { line: line(true), card: Some(task.clone()) })));
+            }
+            let _ = app.emit("chat://task", json!({"task": task, "saved": false}));
+            if provider.is_none() {
+                return answer_here(msg, line(false));
+            }
+            // The AI should not add it a second time.
+            let when = [Some(task.date.as_str()), task.time.as_deref()].into_iter().flatten().collect::<Vec<_>>().join(" ");
+            msg.content = format!(
+                "{text}\n\n[Note from Hina's app, not from the user: the app's task detector already showed the user a task card \
+                 \"{}\" ({when}) with Add / Skip buttons. Don't call add_task for it; reply briefly.]",
+                task.title
+            );
+            msg.display = Some(text.to_string());
+            Some((msg, Some(Fallback { line: line(true), card: None })))
+        }
+        (Intent::List, _) => {
+            let day = d.when.date;
+            let titles = match st.tasks.lock().unwrap().agenda(day) {
+                tasks::TaskEvent::Agenda { mut titles, .. } => {
+                    titles.sort();
+                    titles
+                }
+                _ => vec![],
+            };
+            let reply = local_line(&s.language, LocalLine::Agenda { day, today: now.date_naive(), titles });
+            // With an AI, it answers; this is only for when it can't be reached.
+            if provider.is_some() { Some((msg, Some(Fallback { line: reply, card: None }))) } else { answer_here(msg, reply) }
+        }
+        _ => Some((msg, None)),
+    }
+}
+
+/// What Hina does herself when the AI fails: say `line`, and show `card` (a task the detector
+/// found but didn't show yet).
+pub struct Fallback {
+    line: String,
+    card: Option<tasks::Task>,
+}
+
+enum LocalLine {
+    /// A task card was shown; `offline`: the AI failed to answer.
+    Proposed { task: tasks::Task, today: chrono::NaiveDate, offline: bool },
+    /// The open tasks of a day.
+    Agenda { day: chrono::NaiveDate, today: chrono::NaiveDate, titles: Vec<String> },
+}
+
+/// "Today", "Tomorrow" or the date, in the app's language.
+fn day_name(lang: &str, day: chrono::NaiveDate, today: chrono::NaiveDate) -> String {
+    let delta = (day - today).num_days();
+    match (lang, delta) {
+        ("vi", 0) => "Hôm nay".to_string(),
+        ("vi", 1) => "Ngày mai".to_string(),
+        ("vi", _) => format!("Ngày {}", day.format("%d/%m")),
+        ("ja", 0) => "今日".to_string(),
+        ("ja", 1) => "明日".to_string(),
+        ("ja", _) => day.format("%m/%d").to_string(),
+        ("zh", 0) => "今天".to_string(),
+        ("zh", 1) => "明天".to_string(),
+        ("zh", _) => day.format("%m/%d").to_string(),
+        (_, 0) => "Today".to_string(),
+        (_, 1) => "Tomorrow".to_string(),
+        _ => day.format("%b %-d").to_string(),
+    }
+}
+
+/// What Hina says without the AI, in the app's language.
+fn local_line(lang: &str, line: LocalLine) -> String {
+    match line {
+        LocalLine::Proposed { task, today, offline } => {
+            let day = chrono::NaiveDate::parse_from_str(&task.date, "%Y-%m-%d").unwrap_or(today);
+            let when = [Some(day_name(lang, day, today)), task.time.clone()].into_iter().flatten().collect::<Vec<_>>().join(" ");
+            let title = &task.title;
+            match (lang, offline) {
+                ("vi", false) => format!("Mình ghi lại: **{title}** ({when}). Bấm Thêm để lưu vào lịch nhé."),
+                ("vi", true) => format!("AI chưa trả lời được, nhưng mình vẫn ghi lại: **{title}** ({when}). Bấm Thêm để lưu vào lịch nhé."),
+                ("ja", false) => format!("メモしました：**{title}**（{when}）。「追加」でカレンダーに保存します。"),
+                ("ja", true) => format!("AIが応答できませんでしたが、メモはできました：**{title}**（{when}）。「追加」でカレンダーに保存します。"),
+                ("zh", false) => format!("我记下了：**{title}**（{when}）。点“添加”存进日历。"),
+                ("zh", true) => format!("AI 暂时无法回复，不过我还是记下了：**{title}**（{when}）。点“添加”存进日历。"),
+                (_, false) => format!("Noted: **{title}** ({when}). Press Add to save it to the calendar."),
+                (_, true) => format!("The AI couldn't answer, but I noted it: **{title}** ({when}). Press Add to save it to the calendar."),
+            }
+        }
+        LocalLine::Agenda { day, today, titles } => {
+            let name = day_name(lang, day, today);
+
+            if titles.is_empty() {
+                return match lang {
+                    "vi" => format!("{name} chưa có việc nào trong lịch."),
+                    "ja" => format!("{name}の予定はまだありません。"),
+                    "zh" => format!("{name}的日历里还没有任务。"),
+                    _ => format!("{name}: nothing in the calendar yet."),
+                };
+            }
+            let head = match lang {
+                "vi" => format!("{name} có {} việc:", titles.len()),
+                "ja" => format!("{name}の予定（{}件）:", titles.len()),
+                "zh" => format!("{name}有 {} 项任务：", titles.len()),
+                _ => format!("{name}: {} task{}", titles.len(), if titles.len() == 1 { "" } else { "s" }),
+            };
+            std::iter::once(head).chain(titles.iter().map(|t| format!("• {t}"))).collect::<Vec<_>>().join("\n")
+        }
+    }
+}
+
+/// Send a message to the AI. `fallback` is what Hina says herself if the AI fails (e.g. the
+/// task the detector found, so it isn't lost behind the error).
+async fn send_msg(app: AppHandle, msg: Msg, fallback: Option<Fallback>) {
     let st = app.state::<AppState>();
     push(&st, msg);
     let generation = {
@@ -903,6 +1051,12 @@ async fn send_msg(app: AppHandle, msg: Msg) {
         Ok(None) => {} // superseded by a newer message or reset
         Err(e) => {
             report_error(&app, e);
+            if let Some(f) = fallback {
+                if let Some(task) = f.card {
+                    let _ = app.emit("chat://task", json!({"task": task, "saved": false}));
+                }
+                log_said(&app, &f.line);
+            }
         }
     }
 }
@@ -1024,7 +1178,7 @@ pub async fn send_with_files(app: AppHandle, text: String, files: Vec<PathBuf>) 
         report_error(&app, ChatError { kind: "file".into(), message: reasons.join("\n") });
         return;
     };
-    send_msg(app, msg).await;
+    send_msg(app, msg, None).await;
 }
 
 /// One user turn carrying the files' text plus the user's message (or the auto-decide

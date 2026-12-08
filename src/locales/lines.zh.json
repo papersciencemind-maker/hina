@@ -63,19 +63,45 @@
     "noteSavedTime": [
       "记下来啦！我会在 {time} 提醒你 ⏰"
     ],
-    "taskStart": ["📅 {user}，到时间了：{title}！"],
-    "taskStartFor": ["📅 {user}，到时间了：{title}！{minutes}分钟后我会提醒你 ⏱️"],
-    "taskDue": ["⏰ {user}，{title} 的时间到了！完成了吗？"],
-    "agenda": ["📅 早上好，{user}！今天有{count}件事：{list}"],
-    "agendaOverdue": ["📅 今天有{count}件事：{list}。还有{overdue}件之前的没完成哦～"],
-    "agendaOnlyOverdue": ["📅 {user}，还有{overdue}件之前的任务没完成。今天把它们做完吧？"],
-    "timerDone": ["⏱️ {user}，时间到了！{label}"],
-    "storageWarn": ["💾 {user}，聊天记录和记忆已用到上限的 {percent}%。去设置 → 个人资料看看吧？"],
-    "agendaEmpty": ["📅 早上好，{user}！今天日历上没有任务哦～"],
-    "review": ["🌙 {user}，今天还有 {count} 件事没完成：{list}。进展如何？告诉我标记完成或者移到明天吧~"],
-    "reviewOverdue": ["🌙 今天还有 {count} 件事没完成：{list}。另外还有 {overdue} 件之前的。告诉我标记完成或者改期吧~"],
-    "reviewOnlyOverdue": ["🌙 今天的都做完了，真棒！还有 {overdue} 件之前的没完成，要改到别的日子吗？"],
-    "reviewAllDone": ["🌙 {user}，今天的 {done} 件事全部完成！好好休息吧~"],
+    "taskStart": [
+      "📅 {user}，到时间了：{title}！"
+    ],
+    "taskStartFor": [
+      "📅 {user}，到时间了：{title}！{minutes}分钟后我会提醒你 ⏱️"
+    ],
+    "taskDue": [
+      "⏰ {user}，{title} 的时间到了！完成了吗？"
+    ],
+    "agenda": [
+      "📅 早上好，{user}！今天有{count}件事：{list}"
+    ],
+    "agendaOverdue": [
+      "📅 今天有{count}件事：{list}。还有{overdue}件之前的没完成哦～"
+    ],
+    "agendaOnlyOverdue": [
+      "📅 {user}，还有{overdue}件之前的任务没完成。今天把它们做完吧？"
+    ],
+    "timerDone": [
+      "⏱️ {user}，时间到了！{label}"
+    ],
+    "storageWarn": [
+      "💾 {user}，聊天记录和记忆已用到上限的 {percent}%。去设置 → 个人资料看看吧？"
+    ],
+    "agendaEmpty": [
+      "📅 早上好，{user}！今天日历上没有任务哦～"
+    ],
+    "review": [
+      "🌙 {user}，今天还有 {count} 件事没完成：{list}。进展如何？告诉我标记完成或者移到明天吧~"
+    ],
+    "reviewOverdue": [
+      "🌙 今天还有 {count} 件事没完成：{list}。另外还有 {overdue} 件之前的。告诉我标记完成或者改期吧~"
+    ],
+    "reviewOnlyOverdue": [
+      "🌙 今天的都做完了，真棒！还有 {overdue} 件之前的没完成，要改到别的日子吗？"
+    ],
+    "reviewAllDone": [
+      "🌙 {user}，今天的 {done} 件事全部完成！好好休息吧~"
+    ],
     "alarm": [
       "⏰ {user}！{label}"
     ],
@@ -108,6 +134,60 @@
     ],
     "onboardDone": [
       "记住啦！很高兴认识你，{user}！✨"
+    ],
+    "morningHello": [
+      "☀️ 早安，{user}！",
+      "🌤️ {user}，早上好！新的一天开始啦！",
+      "🌸 祝你有个美好的早晨，{user}！",
+      "☕ 早安！先来杯咖啡吗，{user}？",
+      "🐦 小鸟都起床啦，早上好，{user}！",
+      "✨ 新的一天开始了，早安！"
+    ],
+    "afternoonHello": [
+      "🌤️ 下午好，{user}！",
+      "🍵 {user}，要不要休息一下？",
+      "✨ 一天过了一半，继续加油！"
+    ],
+    "eveningHello": [
+      "🌙 晚上好，{user}！",
+      "🍲 晚上好！吃晚饭了吗？",
+      "🌙 {user}，今天辛苦吗？"
+    ],
+    "cheer": [
+      "今天你一定会做得很好！",
+      "一步一步来，我相信你💪",
+      "不用完美，进步一点点就很棒了！",
+      "记得多喝水、多笑笑😊",
+      "深呼吸，我们开始吧！",
+      "你比自己想的更厉害，真的！",
+      "完成一件事，就奖励自己一下🍬",
+      "累了就休息，休息好了再出发。"
+    ],
+    "funFact": [
+      "💡 今日小知识：{fact}",
+      "📚 你知道吗？{fact}",
+      "✨ 今天的趣闻：{fact}"
+    ],
+    "nightPraise": [
+      "🌙 今天你做得很好，{user}！",
+      "🌟 辛苦一整天了。",
+      "💙 无论今天怎样，你都尽力了。",
+      "✨ 我为你感到骄傲！",
+      "💫 还有没做完的也没关系，你已经做了很多。"
+    ],
+    "nightHealth": [
+      "睡前喝点温水吧。",
+      "早点放下屏幕，让眼睛休息一下。",
+      "轻轻伸展一下，放松后背。",
+      "别熬夜太晚，健康最重要。",
+      "放松肩膀，慢慢深呼吸几次。"
+    ],
+    "nightRest": [
+      "早点睡吧，晚安，{user}💤",
+      "祝你好梦🌙",
+      "明天见，晚安！",
+      "好好休息，明天见😴",
+      "软软的枕头，暖暖的被子，晚安{user}💙"
     ]
   },
   "tsundere": {

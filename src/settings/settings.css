@@ -1,6 +1,65 @@
-.settings {
+/* The window has no system frame: this is its frame, with a blue title bar and round corners. */
+.settings-win {
   position: fixed;
   inset: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f6f8fd;
+}
+.titlebar {
+  flex: none;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px 0 16px;
+  background: linear-gradient(135deg, #2f5fb3, #4f86e0);
+  color: #fff;
+  user-select: none;
+  font-family: system-ui, "Noto Sans", "Noto Sans CJK JP", sans-serif;
+}
+.titlebar-title {
+  flex: 1;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.titlebar button {
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 13px;
+  line-height: 26px;
+  padding: 0;
+  cursor: pointer;
+}
+.titlebar button:hover {
+  background: rgba(255, 255, 255, 0.32);
+}
+.titlebar button.close:hover {
+  background: #e5534b;
+}
+.settings-win .resize {
+  position: absolute;
+  z-index: 50;
+}
+.resize-North { top: 0; left: 12px; right: 12px; height: 5px; cursor: n-resize; }
+.resize-South { bottom: 0; left: 12px; right: 12px; height: 5px; cursor: s-resize; }
+.resize-East { right: 0; top: 12px; bottom: 12px; width: 5px; cursor: e-resize; }
+.resize-West { left: 0; top: 12px; bottom: 12px; width: 5px; cursor: w-resize; }
+.resize-NorthEast { top: 0; right: 0; width: 14px; height: 14px; cursor: ne-resize; }
+.resize-NorthWest { top: 0; left: 0; width: 14px; height: 14px; cursor: nw-resize; }
+.resize-SouthEast { bottom: 0; right: 0; width: 14px; height: 14px; cursor: se-resize; }
+.resize-SouthWest { bottom: 0; left: 0; width: 14px; height: 14px; cursor: sw-resize; }
+
+.settings {
+  position: relative;
+  flex: 1;
+  min-height: 0;
   display: flex;
   background: #f6f8fd;
   color: #23304a;

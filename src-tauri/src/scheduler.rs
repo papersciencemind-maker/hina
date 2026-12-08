@@ -288,7 +288,13 @@ pub fn spawn(app: AppHandle) {
                 let before = book.clone();
                 let agenda_at = s.agenda_time.as_deref().and_then(|t| crate::tasks::parse_time(t).ok());
                 let opened = s.agenda_at_start && now.date_naive() == launch_day;
-                let mut events = book.tick(now, rhythm.dnd, agenda_at, opened);
+                // Good morning (and the fun fact) comes before the day's plan.
+                let morning_at = s.morning_time.as_deref().and_then(|t| crate::tasks::parse_time(t).ok());
+                let mut events: Vec<_> =
+                    book.morning(now, rhythm.dnd, morning_at, s.morning_at_start && now.date_naive() == launch_day).into_iter().collect();
+                events.extend(book.tick(now, rhythm.dnd, agenda_at, opened));
+                let night_at = s.night_time.as_deref().and_then(|t| crate::tasks::parse_time(t).ok());
+                events.extend(book.night(now, rhythm.dnd, night_at));
                 let review_at = s.review_time.as_deref().and_then(|t| crate::tasks::parse_time(t).ok());
                 events.extend(book.review(now, rhythm.dnd, review_at));
                 if *book != before {
@@ -305,7 +311,10 @@ pub fn spawn(app: AppHandle) {
                     crate::tasks::TaskEvent::Start { title, .. } => format!("▶ {title}"),
                     crate::tasks::TaskEvent::Due { title } => format!("⏰ {title}"),
                     // The pet window words the day's plan and sends it on (see `log_said`).
-                    crate::tasks::TaskEvent::Agenda { .. } | crate::tasks::TaskEvent::Review { .. } => String::new(),
+                    crate::tasks::TaskEvent::Agenda { .. }
+                    | crate::tasks::TaskEvent::Review { .. }
+                    | crate::tasks::TaskEvent::Morning
+                    | crate::tasks::TaskEvent::Night => String::new(),
                 };
                 let _ = app.emit("pet://task", &e);
                 if !body.is_empty() {
