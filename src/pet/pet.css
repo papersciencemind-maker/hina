@@ -55,7 +55,7 @@
   opacity: var(--hide-opacity, 0.75);
   transition: opacity 0.2s;
 }
-.hide-icon:hover {
+.hide-icon.hover {
   opacity: 1;
 }
 .hide-icon img {

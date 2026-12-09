@@ -52,8 +52,8 @@ through to whatever is underneath.
 | Drop a **folder** on her | She proposes a tidy-up (see [Tidying a folder](#tidying-a-folder)) |
 | `Ctrl+Shift+H` | Show/hide her head and body click areas (for checking a skin) |
 
-When she's hiding (peek-a-boo) she shrinks to a small icon of her head in a corner of the screen. Click the
-icon to bring her back, drag it to move it, right-click it for Come out · Chat · Quick note · Settings · Close. Settings → General → **Hide mode** sets the icon's size, which corner it sits in
+When she's hiding (peek-a-boo) she shrinks to a small icon of her head in a corner of the screen. Double-click the
+icon to bring her back, drag it to move it, right-click it for Come out · Chat · Quick note · Settings · Close. A chat opened from the icon goes back to the icon when you close it. Settings → General → **Hide mode** sets the icon's size, which corner it sits in
 and how see-through it is (it becomes fully visible under the mouse).
 
 While left alone she lives her own life: plays, snacks, exercises, looks at her phone…

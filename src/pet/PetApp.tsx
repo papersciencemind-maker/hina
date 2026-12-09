@@ -92,6 +92,8 @@ export default function PetApp() {
   const [rhythm, setRhythm] = useState<Rhythm | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [peeking, setPeeking] = useState(false);
+  /** Cursor over the hide-mode icon (from the cursor poller; CSS :hover sticks on WebKitGTK). */
+  const [iconHover, setIconHover] = useState(false);
   const [bubble, setBubble] = useState<Bubble | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [input, setInput] = useState<null | "chat" | "note">(null);
@@ -279,6 +281,7 @@ export default function PetApp() {
   // ---------- backend events ----------
   /** Something to open once Hina is back from hiding (picked from the hide icon's menu). */
   const afterPeek = useRef<"note" | null>(null);
+  useEvent<boolean>("pet://icon-hover", setIconHover);
   useEvent<boolean>("pet://peek", (on) => {
     setPeeking(on);
     setMenuOpen(false);
@@ -472,7 +475,14 @@ export default function PetApp() {
   }, [endDrag]);
   const onZone = (zone: Zone | null) => {
     if (peeking) {
-      void api.setPeek(false);
+      // Double-click brings her back; a single click does nothing (easy to hit by accident).
+      if (clickTimer.current) {
+        window.clearTimeout(clickTimer.current);
+        clickTimer.current = undefined;
+        void api.setPeek(false);
+      } else {
+        clickTimer.current = window.setTimeout(() => (clickTimer.current = undefined), DOUBLE_CLICK_MS);
+      }
       return;
     }
     if (clickTimer.current) {
@@ -686,7 +696,7 @@ export default function PetApp() {
       {peeking && (
         <button
           type="button"
-          className="hide-icon"
+          className={`hide-icon${iconHover ? " hover" : ""}`}
           data-hit
           title={t(lang, "menu.show")}
           style={{ "--hide-opacity": settings?.hideOpacity ?? 0.75 } as CSSProperties}

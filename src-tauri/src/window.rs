@@ -162,6 +162,8 @@ pub fn place_initially(app: &AppHandle, win: &WebviewWindow) -> tauri::Result<()
 pub fn spawn_click_through(app: AppHandle) {
     std::thread::spawn(move || {
         let mut ignoring: Option<bool> = None;
+        // Whether the cursor is over the hide-mode icon, as last told to the pet window.
+        let mut icon_hover: Option<bool> = None;
         let mut tick: u32 = 0;
         loop {
             std::thread::sleep(Duration::from_millis(40));
@@ -194,6 +196,13 @@ pub fn spawn_click_through(app: AppHandle) {
                 .unwrap()
                 .iter()
                 .any(|[x, y, w, h]| lx >= *x && lx <= x + w && ly >= *y && ly <= y + h);
+            // The pet window shows the icon fully opaque under the cursor. CSS :hover can't be used:
+            // WebKitGTK misses the pointer leaving after a native menu grabbed it (right-click →
+            // Settings), so the icon stayed opaque and the opacity setting seemed to do nothing.
+            let over_icon = hit && app.state::<AppState>().peeking.load(Ordering::SeqCst);
+            if icon_hover != Some(over_icon) && win.emit("pet://icon-hover", over_icon).is_ok() {
+                icon_hover = Some(over_icon);
+            }
             let want_ignore = !hit;
             if ignoring != Some(want_ignore) && win.set_ignore_cursor_events(want_ignore).is_ok() {
                 ignoring = Some(want_ignore);
@@ -262,6 +271,8 @@ pub fn place_hide_icon(app: &AppHandle) -> tauri::Result<()> {
 
 pub fn exit_peek(app: &AppHandle) -> tauri::Result<()> {
     let st = state(app);
+    // Coming out on purpose: an open chat no longer goes back to the icon when closed.
+    *st.chat_from_peek.lock().unwrap() = None;
     if !st.peeking.swap(false, Ordering::SeqCst) {
         return Ok(());
     }
@@ -329,8 +340,22 @@ pub fn open_settings(app: &AppHandle, tab: Option<&str>) -> tauri::Result<()> {
 pub fn set_chat_open(app: &AppHandle, open: bool) -> tauri::Result<()> {
     let st = state(app);
     let Some(win) = pet(app) else { return Ok(()) };
-    if open {
+    if open && st.peeking.load(Ordering::SeqCst) {
+        let before = *st.pre_peek.lock().unwrap();
         let _ = exit_peek(app);
+        *st.chat_from_peek.lock().unwrap() = Some(before);
+    }
+    if !open && st.chat_open.load(Ordering::SeqCst) {
+        let from_peek = st.chat_from_peek.lock().unwrap().take();
+        if let Some(before) = from_peek {
+            // Opened from the hide icon: shrink straight back to the icon.
+            st.chat_open.store(false, Ordering::SeqCst);
+            let _ = win.set_min_size(None::<LogicalSize<f64>>);
+            let _ = app.emit("pet://chat-open", false);
+            enter_peek(app)?;
+            *st.pre_peek.lock().unwrap() = before;
+            return Ok(());
+        }
     }
     st.chat_open.store(open, Ordering::SeqCst);
     let scale = win.scale_factor()?;
