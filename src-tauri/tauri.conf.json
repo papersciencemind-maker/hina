@@ -2,7 +2,7 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Hina",
   "mainBinaryName": "hina",
-  "version": "0.1.0",
+  "version": "0.2.0-beta.1",
   "identifier": "com.hina.pet",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -61,5 +61,11 @@
     "category": "Utility",
     "shortDescription": "AI desktop pet: a chibi maid who lives on your desktop",
     "longDescription": "Hina is a desktop pet who reacts to clicks, reminds you to drink water and stretch, takes notes with timers, summarizes documents, tidies folders and chats through a local or cloud AI model."
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IENEODZDMjE2MjczMjFGNzcKUldSM0h6SW5Gc0tHelE2N1BCTUxTemJxcFVWZUxGdVVXdTJ1MWRrVGNGaFA1L0p2Q09JSHkzYkcK",
+      "requireSignedVersion": true
+    }
   }
 }

@@ -19,6 +19,7 @@ mod state;
 mod system;
 mod web;
 mod tasks;
+mod updater;
 mod window;
 mod writer;
 
@@ -79,6 +80,7 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_autostart::Builder::new().build())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(|app, _shortcut, event| {
@@ -100,6 +102,7 @@ pub fn run() {
                 eprintln!("[memory] V1 import skipped: {e}");
             }
             app.manage(st);
+            app.manage(updater::Pending::default());
 
             if let Some(repo_skins) = commands::dev_skins_dir() {
                 let _ = app.asset_protocol_scope().allow_directory(repo_skins, true);
@@ -142,6 +145,7 @@ pub fn run() {
                 }
             });
             window::spawn_click_through(handle.clone());
+            updater::spawn(handle.clone());
             scheduler::spawn(handle);
             Ok(())
         })
@@ -235,6 +239,9 @@ pub fn run() {
             commands::open_memory_folder,
             commands::quick_note,
             commands::chat_say,
+            commands::update_check,
+            commands::update_install,
+            commands::update_just_updated,
             commands::list_timers,
             commands::cancel_timer,
             commands::start_countdown,

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
+import { getVersion } from "@tauri-apps/api/app";
 import { Menu } from "@tauri-apps/api/menu";
 import {
   api,
@@ -13,6 +14,7 @@ import {
   type Settings,
   type TaskEvent,
   type Timer,
+  type UpdateInfo,
 } from "../api";
 import { line, t } from "../i18n";
 import { funFact } from "../funfacts";
@@ -50,7 +52,8 @@ import {
 
 type Bubble =
   | { kind: "say"; text: string; markdown?: boolean; until?: number; reply?: boolean }
-  | { kind: "onboard" };
+  | { kind: "onboard" }
+  | { kind: "update"; text: string };
 
 /** Sprite height while Hina perches on the chat box. */
 const PERCH = 200;
@@ -219,6 +222,16 @@ export default function PetApp() {
     );
   }, [skinId]);
 
+  // First run after an update (Hina restarted herself): say which version she is now.
+  const updateChecked = useRef(false);
+  useEffect(() => {
+    if (updateChecked.current || !settings) return;
+    updateChecked.current = true;
+    void Promise.all([api.updateJustUpdated(), getVersion()]).then(([from, version]) => {
+      if (from) window.setTimeout(() => say("updated", { version }, 10_000), 4_000);
+    });
+  }, [settings, say]);
+
   // First greeting or onboarding, once profile + settings are known.
   const greeted = useRef(false);
   useEffect(() => {
@@ -282,6 +295,10 @@ export default function PetApp() {
   /** Something to open once Hina is back from hiding (picked from the hide icon's menu). */
   const afterPeek = useRef<"note" | null>(null);
   useEvent<boolean>("pet://icon-hover", setIconHover);
+  // A new version is out (checked in the background, told once per version).
+  useEvent<UpdateInfo>("pet://update", (u) => {
+    setBubble({ kind: "update", text: line(lang, persona, "updateAvailable", { user, version: u.version }) });
+  });
   useEvent<boolean>("pet://peek", (on) => {
     setPeeking(on);
     setMenuOpen(false);
@@ -739,6 +756,25 @@ export default function PetApp() {
               ) : (
                 <div>{bubble.text}</div>
               ))}
+            {bubble?.kind === "update" && (
+              <>
+                <div>{bubble.text}</div>
+                <div className="row">
+                  <button
+                    className="btn primary"
+                    onClick={() => {
+                      setBubble(null);
+                      void api.openSettings("general");
+                    }}
+                  >
+                    {t(lang, "update.view")}
+                  </button>
+                  <button className="btn" onClick={() => setBubble(null)}>
+                    {t(lang, "update.later")}
+                  </button>
+                </div>
+              </>
+            )}
             {bubble?.kind === "onboard" && (
               <Onboarding
                 lang={lang}

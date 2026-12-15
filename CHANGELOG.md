@@ -5,6 +5,8 @@ and versions follow [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
+- Updates: Hina checks GitHub for a new version (soon after opening, then daily), offers it once,
+  and installs it and restarts by herself (Settings → General → Updates). Release builds are signed.
 - Built-in task detector: notices tasks in chat messages (English, Vietnamese with or without
   accents, Japanese, Chinese) without any AI, reads the day, time and length, and proposes the task
   with Add / Skip. With no AI set up, or when the AI can't be reached, she still says what she

@@ -188,6 +188,14 @@
       "明天见，晚安！",
       "好好休息，明天见😴",
       "软软的枕头，暖暖的被子，晚安{user}💙"
+    ],
+    "updateAvailable": [
+      "🎁 Hina 有新版本 {version} 啦！要更新吗？",
+      "✨ {user}，{version} 版已经准备好了，要更新吗？"
+    ],
+    "updated": [
+      "✨ 我刚刚更新到 {version} 啦！",
+      "🎉 好啦！现在我是 Hina {version} 版。"
     ]
   },
   "tsundere": {

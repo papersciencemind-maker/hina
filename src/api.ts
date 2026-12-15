@@ -70,6 +70,10 @@ export interface Settings {
   morningTime: string | null;
   nightTime: string | null;
   taskDetect: "auto" | "always" | "off";
+  /** Look for new versions on GitHub (soon after launch, then daily). */
+  autoUpdate: boolean;
+  /** Newest version Hina already told the user about. */
+  updateNotified: string | null;
   /** Delete chat history older than this many days; 0 = keep it all. */
   historyDays: number;
   /** Warn when chat history + memory pass 90% of this many MB. */
@@ -272,6 +276,10 @@ export const api = {
   quickNote: (text: string) => invoke<{ saved: boolean; eventAt: string | null; remindAt: string | null }>("quick_note", { text }),
   /** Log something Hina says without the AI (kept in the chat history). */
   chatSay: (text: string) => invoke("chat_say", { text }),
+  updateCheck: () => invoke<UpdateInfo | null>("update_check"),
+  /** Downloads, installs and restarts Hina (resolves only on failure). */
+  updateInstall: () => invoke("update_install"),
+  updateJustUpdated: () => invoke<string | null>("update_just_updated"),
   listTimers: () => invoke<Timer[]>("list_timers"),
   cancelTimer: (id: string) => invoke("cancel_timer", { id }),
   startCountdown: (seconds: number, label: string) => invoke<Timer>("start_countdown", { seconds, label }),
@@ -308,6 +316,20 @@ export function useEvent<T>(name: string, handler: (payload: T) => void) {
 }
 
 /** Live settings shared across windows. */
+/** A newer version on GitHub. */
+export interface UpdateInfo {
+  version: string;
+  current: string;
+  notes: string | null;
+  date: string | null;
+}
+
+/** Download progress while installing an update. */
+export interface UpdateProgress {
+  downloaded: number;
+  total: number | null;
+}
+
 export function useSettings(): Settings | null {
   const [s, setS] = useState<Settings | null>(null);
   useEffect(() => {

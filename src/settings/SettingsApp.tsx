@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { getVersion } from "@tauri-apps/api/app";
 import {
   api,
   errorText,
@@ -11,6 +12,8 @@ import {
   type Settings,
   type StorageInfo,
   type Timer,
+  type UpdateInfo,
+  type UpdateProgress,
 } from "../api";
 import { LANGS, t } from "../i18n";
 import { Calibrator } from "./Calibrator";
@@ -271,7 +274,86 @@ function General({ s, L, update }: { s: Settings; L: L; update: (p: Partial<Sett
         {L("general.to")}
         <HourInput value={s.quietEnd} onChange={(v) => update({ quietEnd: v })} />
       </div>
+      <UpdateSection s={s} L={L} update={update} />
     </section>
+  );
+}
+
+type UpdateState =
+  | { kind: "idle" }
+  | { kind: "checking" }
+  | { kind: "latest" }
+  | { kind: "available"; info: UpdateInfo }
+  | { kind: "installing"; info: UpdateInfo; percent: number | null }
+  | { kind: "error"; msg: string; info?: UpdateInfo };
+
+/** Settings → General → Updates: current version, check now, install + restart. */
+function UpdateSection({ s, L, update }: { s: Settings; L: L; update: (p: Partial<Settings>) => void }) {
+  const [version, setVersion] = useState("");
+  const [st, setSt] = useState<UpdateState>({ kind: "idle" });
+  useEffect(() => {
+    void getVersion().then(setVersion);
+  }, []);
+  useEvent<UpdateProgress>("update://progress", (p) =>
+    setSt((cur) =>
+      cur.kind === "installing" ? { ...cur, percent: p.total ? Math.min(100, Math.round((p.downloaded / p.total) * 100)) : null } : cur,
+    ),
+  );
+  const check = async () => {
+    setSt({ kind: "checking" });
+    try {
+      const info = await api.updateCheck();
+      setSt(info ? { kind: "available", info } : { kind: "latest" });
+    } catch (e) {
+      setSt({ kind: "error", msg: errorText(e) });
+    }
+  };
+  // Opened from Hina's "new version" bubble: show it right away.
+  useEffect(() => {
+    if (s.updateNotified && s.updateNotified !== version && version) void check();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [version]);
+  const install = async (info: UpdateInfo) => {
+    setSt({ kind: "installing", info, percent: 0 });
+    try {
+      await api.updateInstall(); // restarts Hina when it works
+    } catch (e) {
+      setSt({ kind: "error", msg: errorText(e), info });
+    }
+  };
+  const info = st.kind === "available" || st.kind === "installing" || st.kind === "error" ? st.info : undefined;
+  return (
+    <>
+      <h2>{L("update.title")}</h2>
+      <small>{L("update.current", { version })}</small>
+      <label className="check">
+        <input type="checkbox" checked={s.autoUpdate} onChange={(e) => update({ autoUpdate: e.target.checked })} />
+        {L("update.auto")}
+      </label>
+      <div className="row">
+        <button className="btn" disabled={st.kind === "checking" || st.kind === "installing"} onClick={() => void check()}>
+          {st.kind === "checking" ? L("update.checking") : L("update.check")}
+        </button>
+        {st.kind === "latest" && <span>{L("update.latest")}</span>}
+      </div>
+      {info && (
+        <div className="update-box">
+          <strong>{L("update.available", { version: info.version })}</strong>
+          {info.notes && <pre className="update-notes">{info.notes}</pre>}
+          <div className="row">
+            <button className="btn primary" disabled={st.kind === "installing"} onClick={() => void install(info)}>
+              {st.kind === "installing"
+                ? st.percent === null
+                  ? L("update.downloading")
+                  : L("update.progress", { percent: st.percent })
+                : L("update.install")}
+            </button>
+          </div>
+          <small>{L("update.installHint")}</small>
+        </div>
+      )}
+      {st.kind === "error" && <small className="error">{L("update.error", { msg: st.msg })}</small>}
+    </>
   );
 }
 

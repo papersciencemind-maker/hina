@@ -274,5 +274,19 @@
   "routine.taskDetectHint": "Hina 内置的小型识别器（不需要 AI，不向外发送任何内容）会读取类似“明天下午3点提醒我开会”的消息，并显示“添加 / 跳过”卡片。支持中文、日语、英语和越南语。没有 AI 或连不上 AI 时，Hina 仍会告诉你记下了什么，并自己回答“今天有什么安排？”。",
   "settings.minimize": "最小化",
   "settings.maximize": "最大化 / 还原",
-  "settings.close": "关闭"
+  "settings.close": "关闭",
+  "update.title": "更新",
+  "update.current": "当前版本：{version}",
+  "update.auto": "自动检查新版本（启动时和每天）",
+  "update.check": "立即检查",
+  "update.checking": "正在检查…",
+  "update.latest": "已是最新版本。",
+  "update.available": "新版本：{version}",
+  "update.install": "更新并重启",
+  "update.downloading": "正在下载…",
+  "update.progress": "正在下载… {percent}%",
+  "update.installHint": "Hina 会从 GitHub 下载新版本，校验签名后安装。在 Linux（.deb）上会要求输入管理员密码。完成后 Hina 会自动重启。",
+  "update.error": "无法更新：{msg}",
+  "update.view": "查看新版本",
+  "update.later": "以后再说"
 }

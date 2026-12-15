@@ -335,3 +335,21 @@
 .hotkey-input:focus {
   outline: 2px solid #4a7dff;
 }
+
+/* Settings → General → Updates */
+.settings .update-box {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid #c9d6ef;
+  border-radius: 10px;
+  background: #f4f8ff;
+}
+.settings .update-notes {
+  max-height: 160px;
+  overflow: auto;
+  margin: 6px 0;
+  white-space: pre-wrap;
+  font: inherit;
+  font-size: 13px;
+}
+.settings small.error { color: #c0392b; display: block; margin-top: 6px; }

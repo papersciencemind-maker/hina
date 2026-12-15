@@ -274,5 +274,19 @@
   "routine.taskDetectHint": "A small detector built into Hina (no AI, nothing leaves your computer) reads messages like \"remind me to call mom at 7pm tomorrow\" and shows a card with Add / Skip. It understands English, Vietnamese, Japanese and Chinese. With no AI, or when the AI can't be reached, Hina still tells you what she noted and answers \"what do I have today?\" herself.",
   "settings.minimize": "Minimize",
   "settings.maximize": "Maximize / restore",
-  "settings.close": "Close"
+  "settings.close": "Close",
+  "update.title": "Updates",
+  "update.current": "Current version: {version}",
+  "update.auto": "Check for new versions (when Hina opens and daily)",
+  "update.check": "Check now",
+  "update.checking": "Checking…",
+  "update.latest": "You have the latest version.",
+  "update.available": "New version: {version}",
+  "update.install": "Update and restart",
+  "update.downloading": "Downloading…",
+  "update.progress": "Downloading… {percent}%",
+  "update.installHint": "Hina downloads the new version from GitHub, checks its signature and installs it. On Linux (.deb) you'll be asked for the admin password. Hina then restarts by herself.",
+  "update.error": "Couldn't update: {msg}",
+  "update.view": "See what's new",
+  "update.later": "Later"
 }

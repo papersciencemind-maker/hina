@@ -80,7 +80,9 @@ Ký hiệu: **[x]** đã xong · **[ ]** cần làm · ⚠️ = phải xong trư
 
 - [x] CI cho mỗi pull request: `npx tsc --noEmit`, `npx vitest run`, `cargo clippy`, `cargo test`.
 - [x] Workflow phát hành (`.github/workflows/release.yml`, tạo Release nháp): khi tạo tag `v*`, build AppImage + .deb bằng `tauri-action` và đính vào GitHub Release.
-- [ ] (Sau v1) Tự cập nhật (Tauri updater) và ký bản build.
+- [x] Tự cập nhật (Tauri updater): Hina đọc `latest.json` của release mới nhất (kể cả beta), báo người dùng, cài và tự khởi động lại.
+- [ ] Tạo khóa ký một lần: `npx tauri signer generate -w ~/.tauri/hina.key`, đưa khóa công khai (`hina.key.pub`) vào `plugins.updater.pubkey` trong `src-tauri/tauri.conf.json`, lưu khóa bí mật và mật khẩu vào secret `TAURI_SIGNING_PRIVATE_KEY` và `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` của repo. Giữ bản sao khóa bí mật ở nơi an toàn: mất khóa thì người dùng cũ không nhận được cập nhật nữa.
+- Mỗi lần phát hành: tăng `version` trong `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` và `package.json` (ví dụ `0.2.0-beta.1`; lưu ý `0.1.0-beta.3` bị xem là *cũ hơn* `0.1.0`), tag trùng số đó (`v0.2.0-beta.1`), rồi **Publish** Release nháp. Release nháp chưa publish thì Hina chưa thấy.
 
 ## 5. Đưa lên GitHub
 

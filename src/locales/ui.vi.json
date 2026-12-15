@@ -274,5 +274,19 @@
   "routine.taskDetectHint": "Bộ nhận diện nhỏ có sẵn trong Hina (không cần AI, không gửi gì ra ngoài) đọc tin nhắn như \"nhắc tôi họp 3h chiều mai\" và hiện thẻ để bạn bấm Thêm hoặc Bỏ qua. Hiểu tiếng Việt (có dấu hoặc không dấu), tiếng Anh, tiếng Nhật và tiếng Trung. Khi chưa có AI hoặc AI không kết nối được, Hina vẫn báo việc đã ghi và tự trả lời câu hỏi \"hôm nay có việc gì\".",
   "settings.minimize": "Thu nhỏ",
   "settings.maximize": "Phóng to / thu lại",
-  "settings.close": "Đóng"
+  "settings.close": "Đóng",
+  "update.title": "Cập nhật",
+  "update.current": "Phiên bản đang dùng: {version}",
+  "update.auto": "Tự kiểm tra bản mới (khi mở Hina và mỗi ngày)",
+  "update.check": "Kiểm tra ngay",
+  "update.checking": "Đang kiểm tra…",
+  "update.latest": "Bạn đang dùng bản mới nhất.",
+  "update.available": "Có bản mới: {version}",
+  "update.install": "Cập nhật và khởi động lại",
+  "update.downloading": "Đang tải…",
+  "update.progress": "Đang tải… {percent}%",
+  "update.installHint": "Hina tải bản mới từ GitHub, kiểm tra chữ ký rồi cài. Trên Linux (.deb) máy sẽ hỏi mật khẩu quản trị. Xong Hina tự khởi động lại.",
+  "update.error": "Không cập nhật được: {msg}",
+  "update.view": "Xem bản mới",
+  "update.later": "Để sau"
 }

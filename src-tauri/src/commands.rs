@@ -627,6 +627,24 @@ pub fn quick_note(app: AppHandle, text: String) -> Res<serde_json::Value> {
     Ok(r)
 }
 
+/// Look for a newer version now (Settings → General → Check now).
+#[tauri::command]
+pub async fn update_check(app: AppHandle) -> Res<Option<crate::updater::UpdateInfo>> {
+    crate::updater::check(&app).await
+}
+
+/// Download and install the update, then restart Hina.
+#[tauri::command]
+pub async fn update_install(app: AppHandle) -> Res<()> {
+    crate::updater::install(app).await
+}
+
+/// The version Hina was just updated from (once, on the first run after an update).
+#[tauri::command]
+pub fn update_just_updated(app: AppHandle) -> Option<String> {
+    crate::updater::just_updated(&app)
+}
+
 /// Something Hina says without the AI (e.g. "Noted!" after a quick note), kept in the chat log.
 #[tauri::command]
 pub fn chat_say(app: AppHandle, text: String) {

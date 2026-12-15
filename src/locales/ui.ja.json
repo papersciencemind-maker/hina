@@ -274,5 +274,19 @@
   "routine.taskDetectHint": "ヒナに内蔵された小さな検出器（AI不要、外部に何も送りません）が「明日の15時に会議をリマインドして」のようなメッセージを読み、「追加／スキップ」のカードを出します。日本語・中国語・英語・ベトナム語に対応。AIがない、またはつながらないときも、メモした内容を伝え、「今日の予定は？」に自分で答えます。",
   "settings.minimize": "最小化",
   "settings.maximize": "最大化 / 元に戻す",
-  "settings.close": "閉じる"
+  "settings.close": "閉じる",
+  "update.title": "アップデート",
+  "update.current": "現在のバージョン：{version}",
+  "update.auto": "新しいバージョンを確認する（起動時と毎日）",
+  "update.check": "今すぐ確認",
+  "update.checking": "確認中…",
+  "update.latest": "最新バージョンです。",
+  "update.available": "新しいバージョン：{version}",
+  "update.install": "アップデートして再起動",
+  "update.downloading": "ダウンロード中…",
+  "update.progress": "ダウンロード中… {percent}%",
+  "update.installHint": "ヒナはGitHubから新しいバージョンをダウンロードし、署名を確認してからインストールします。Linux（.deb）では管理者パスワードを求められます。終わるとヒナが自動で再起動します。",
+  "update.error": "アップデートできませんでした：{msg}",
+  "update.view": "新しいバージョンを見る",
+  "update.later": "あとで"
 }

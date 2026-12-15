@@ -270,6 +270,11 @@ Permissions, Profile, Skins.
 - Size.
 - **Text size / zoom** (80–160%) for the chat box and Settings.
 - Start Hina when you log in.
+- **Updates**: Hina looks for a new version on GitHub a minute after she opens and then once a
+  day, and tells you once per version. Click **See what's new**, or open Settings → General →
+  Updates (**Check now** any time), then **Update and restart**: she downloads it, checks its
+  signature, installs it (on Linux with the .deb you're asked for the admin password) and restarts
+  by herself on the new version. Turn the automatic check off there if you prefer.
 - **Shortcut to open the chat box** (default Ctrl+Alt+H): click the box and press new keys,
   Backspace turns it off. Pressing it opens the chat (bringing Hina back from hiding), brings it to
   the front, or closes it when it's already in front. On Wayland global shortcuts may not work.

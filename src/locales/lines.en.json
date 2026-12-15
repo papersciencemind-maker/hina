@@ -51,7 +51,9 @@
     "funFact": ["💡 Today's fun fact: {fact}", "🔎 Guess what I learned: {fact}", "📚 Did you know? {fact}", "✨ Fun fact of the day: {fact}", "🧠 A little something to know: {fact}", "🌟 Here's one for you: {fact}"],
     "nightPraise": ["🌙 You did really well today, {user}!", "🌟 Thank you for working so hard today.", "💙 However today went, you gave it your best.", "✨ I'm proud of you, truly!", "🌙 Another day done. Well done, {user}!", "🍀 Everything you did today counts.", "🌸 You had a long day. Good job.", "⭐ You made it through another day. That's wonderful!", "💫 Some things are still unfinished, and that's okay. You did plenty.", "🌙 I saw it all: you worked hard today!"],
     "nightHealth": ["Have a little warm water before bed.", "Put the screens away early so your eyes can rest.", "Stretch gently for a moment; your back will thank you.", "Don't stay up too late. Your health comes first.", "If you're still tired, the rest can wait until tomorrow.", "Relax your shoulders and take a few slow breaths.", "Go easy on late-night snacks so you sleep well.", "Keep your phone a little away from your pillow.", "A warm foot soak helps you fall asleep, too.", "Tomorrow is another day; save some energy for it."],
-    "nightRest": ["Get some sleep. Good night, {user} 💤", "Sleep well and sweet dreams, {user} 🌙", "I'll be here tomorrow. Good night!", "Rest well; see you in the morning 😴", "Wishing you a deep, peaceful sleep ⭐", "I'll turn off the lights for you… good night~ 🌙", "A good night's sleep makes a brighter morning. Sleep well!", "Soft pillow, warm blanket. Good night, {user} 💙"]
+    "nightRest": ["Get some sleep. Good night, {user} 💤", "Sleep well and sweet dreams, {user} 🌙", "I'll be here tomorrow. Good night!", "Rest well; see you in the morning 😴", "Wishing you a deep, peaceful sleep ⭐", "I'll turn off the lights for you… good night~ 🌙", "A good night's sleep makes a brighter morning. Sleep well!", "Soft pillow, warm blanket. Good night, {user} 💙"],
+    "updateAvailable": ["🎁 A new Hina is out: {version}! Want to update, {user}?", "✨ {user}, version {version} is ready. Shall we update?"],
+    "updated": ["✨ I've just been updated to {version}!", "🎉 All done! I'm Hina {version} now."]
   },
   "tsundere": {
     "greet": ["Hmph, you're here, {user}. It's not like I was waiting!"],
@@ -92,7 +94,9 @@
     "funFact": ["Hmph, listen to this: {fact}", "Bet you didn't know: {fact}", "Pay attention, I'm only saying it once: {fact}"],
     "nightPraise": ["Today was… acceptable. Fine, you did well!", "Hmph, you worked hard. I'm only stating facts.", "I'm not praising you… but you did great today."],
     "nightHealth": ["Drink some water. Don't make me remind you again!", "Turn the screen off, your eyes are all red.", "No staying up late. I won't take care of you if you get sick!"],
-    "nightRest": ["Go to bed already! …Good night.", "Sleep. If you oversleep, I won't say good morning!", "Hmph… good night. That's all!"]
+    "nightRest": ["Go to bed already! …Good night.", "Sleep. If you oversleep, I won't say good morning!", "Hmph… good night. That's all!"],
+    "updateAvailable": ["Hmph, version {version} is out. Update me, don't keep me old-fashioned!"],
+    "updated": ["Update done, version {version}. Don't thank me!"]
   },
   "sloth": {
     "greet": ["Yawn… hi {user}… five more minutes… 💤"],
@@ -133,6 +137,8 @@
     "funFact": ["Mm… I remembered something: {fact}", "Yawn… did you know: {fact}", "Quick one, then I nap again: {fact}"],
     "nightPraise": ["You did so much today… I just napped…", "So many things done… impressive, {user}…", "Long day… you did great~"],
     "nightHealth": ["Warm water, then lie down…", "Screens off… let your eyes rest…", "No staying up… sleep is the best…"],
-    "nightRest": ["Sleepy time, {user}… zzz 💤", "Let's both sleep… yawn~ good night…", "Warm blanket… good night {user}… zzz"]
+    "nightRest": ["Sleepy time, {user}… zzz 💤", "Let's both sleep… yawn~ good night…", "Warm blanket… good night {user}… zzz"],
+    "updateAvailable": ["Mm… there's a new version, {version}… update, {user}…?"],
+    "updated": ["Yawn… I'm on {version} now… back to napping…"]
   }
 }

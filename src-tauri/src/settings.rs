@@ -102,6 +102,12 @@ pub struct Settings {
     /// Built-in task detector in chat: "auto" (when no AI is set up or the AI runs on this
     /// computer), "always", or "off".
     pub task_detect: String,
+    /// Look for a new version on GitHub (soon after launch, then daily).
+    pub auto_update: bool,
+    /// Newest version Hina already told the user about (asked once per version).
+    pub update_notified: Option<String>,
+    /// Version that last ran, to say "updated to …" once after an update.
+    pub last_version: Option<String>,
     /// Delete chat history older than this many days; 0 = keep it all.
     pub history_days: u32,
     /// Hina warns when chat history and memory together pass 90% of this (MB).
@@ -187,6 +193,9 @@ impl Default for Settings {
             morning_time: Some("07:00".into()),
             night_time: Some("22:00".into()),
             task_detect: "auto".into(),
+            auto_update: true,
+            update_notified: None,
+            last_version: None,
             history_days: 0,
             storage_limit_mb: 200,
         }
