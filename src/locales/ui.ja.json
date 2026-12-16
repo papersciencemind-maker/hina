@@ -252,10 +252,10 @@
   "taskCard.add": "追加",
   "taskCard.skip": "スキップ",
   "general.startAtLogin": "ログイン時にヒナを起動",
-  "general.chatHotkey": "チャットを開くショートカット",
+  "general.chatHotkey": "チャットを開く／閉じる",
   "general.hotkeyNone": "(なし)",
   "general.hotkeyPress": "キーを押してください…",
-  "general.hotkeyHint": "枠をクリックして新しいキーを押します(Ctrl・Alt・Super と組み合わせ)。Backspace で解除。どのウィンドウからでも使えます。Wayland では動かない場合があります。",
+  "general.hotkeyHint": "入力欄をクリックして新しいキーを押します。Backspaceで無効にします。他のアプリを使っていても動きます（Waylandでは動かないことがあります）。",
   "web.title": "インターネット",
   "web.allow": "ヒナにウェブ検索とページの閲覧を許可",
   "web.hint": "ヒナが開くのは公開ウェブページだけで、このPCやローカルネットワークには入りません。検索語は DuckDuckGo(キーがあれば Brave)に送られます。",
@@ -294,5 +294,14 @@
   "general.hiddenAlerts": "ヒナが隠れている時に時間になったら",
   "general.hiddenPopup": "ヒナが出てきて知らせる（通知も表示）",
   "general.hiddenNotify": "システム通知だけ（隠れたまま）",
-  "general.hiddenAlertsHint": "タイマーと予定が対象です。水分補給とストレッチのお知らせは、隠れている間は常にシステム通知で届きます。"
+  "general.hiddenAlertsHint": "タイマーと予定が対象です。水分補給とストレッチのお知らせは、隠れている間は常にシステム通知で届きます。",
+  "general.hotkeys": "ショートカットキー",
+  "general.hideHotkey": "ヒナを隠す／呼び戻す",
+  "general.noteHotkey": "クイックメモ",
+  "general.timerHotkey": "タイマーを開く",
+  "general.taskHotkey": "予定表を開く",
+  "routine.sleep": "ヒナの就寝時間",
+  "routine.sleepFrom": "寝る時刻",
+  "routine.sleepTo": "起きる時刻",
+  "routine.sleepHint": "この時間はヒナは眠ります。起こすと寝ぼけて、1〜3分でまた眠ります。予定やタイマーの時は起きてきて、1分後にまた眠ります。昼寝（11:45〜13:00）はそのままです。"
 }

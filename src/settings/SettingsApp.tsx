@@ -126,7 +126,6 @@ export default function SettingsApp() {
 type L = (k: string, v?: Record<string, string | number>) => string;
 
 function General({ s, L, update }: { s: Settings; L: L; update: (p: Partial<Settings>) => void }) {
-  const [recording, setRecording] = useState(false);
   return (
     <section>
       <label>
@@ -230,36 +229,11 @@ function General({ s, L, update }: { s: Settings; L: L; update: (p: Partial<Sett
         <input type="checkbox" checked={s.startAtLogin} onChange={(e) => update({ startAtLogin: e.target.checked })} />
         {L("general.startAtLogin")}
       </label>
-      <label>
-        {L("general.chatHotkey")}
-        <div className="zoom-row">
-          <input
-            className="hotkey-input"
-            readOnly
-            value={recording ? "" : s.chatHotkey || L("general.hotkeyNone")}
-            placeholder={L("general.hotkeyPress")}
-            onFocus={() => setRecording(true)}
-            onBlur={() => setRecording(false)}
-            onKeyDown={(e) => {
-              e.preventDefault();
-              if (e.key === "Escape") return void e.currentTarget.blur();
-              if (e.key === "Backspace" || e.key === "Delete") {
-                void update({ chatHotkey: "" });
-                return void e.currentTarget.blur();
-              }
-              const keys = hotkeyOf(e);
-              if (keys) {
-                void update({ chatHotkey: keys });
-                e.currentTarget.blur();
-              }
-            }}
-          />
-          <button type="button" className="btn" disabled={s.chatHotkey === "Ctrl+Alt+H"} onClick={() => update({ chatHotkey: "Ctrl+Alt+H" })}>
-            {L("general.zoomReset")}
-          </button>
-        </div>
-        <small>{L("general.hotkeyHint")}</small>
-      </label>
+      <h2>{L("general.hotkeys")}</h2>
+      {HOTKEYS.map(([key, label, fallback]) => (
+        <HotkeyInput key={key} label={L(label)} value={s[key]} fallback={fallback} L={L} onChange={(keys) => void update({ [key]: keys })} />
+      ))}
+      <small>{L("general.hotkeyHint")}</small>
       <label className="check">
         <input type="checkbox" checked={s.chatPinned} onChange={(e) => update({ chatPinned: e.target.checked })} />
         {L("general.chatPinned")}
@@ -365,6 +339,51 @@ function UpdateSection({ s, L, update }: { s: Settings; L: L; update: (p: Partia
   );
 }
 
+/** Global shortcuts: settings field, label, default. */
+const HOTKEYS = [
+  ["chatHotkey", "general.chatHotkey", "Ctrl+Alt+H"],
+  ["hideHotkey", "general.hideHotkey", "Ctrl+Alt+J"],
+  ["noteHotkey", "general.noteHotkey", "Ctrl+Alt+N"],
+  ["timerHotkey", "general.timerHotkey", "Ctrl+Alt+G"],
+  ["taskHotkey", "general.taskHotkey", "Ctrl+Alt+K"],
+] as const;
+
+/** Click the box and press new keys; Backspace turns the shortcut off. */
+function HotkeyInput({ label, value, fallback, L, onChange }: { label: string; value: string; fallback: string; L: L; onChange: (keys: string) => void }) {
+  const [recording, setRecording] = useState(false);
+  return (
+    <label>
+      {label}
+      <div className="zoom-row">
+        <input
+          className="hotkey-input"
+          readOnly
+          value={recording ? "" : value || L("general.hotkeyNone")}
+          placeholder={L("general.hotkeyPress")}
+          onFocus={() => setRecording(true)}
+          onBlur={() => setRecording(false)}
+          onKeyDown={(e) => {
+            e.preventDefault();
+            if (e.key === "Escape") return void e.currentTarget.blur();
+            if (e.key === "Backspace" || e.key === "Delete") {
+              onChange("");
+              return void e.currentTarget.blur();
+            }
+            const keys = hotkeyOf(e);
+            if (keys) {
+              onChange(keys);
+              e.currentTarget.blur();
+            }
+          }}
+        />
+        <button type="button" className="btn" disabled={value === fallback} onClick={() => onChange(fallback)}>
+          {L("general.zoomReset")}
+        </button>
+      </div>
+    </label>
+  );
+}
+
 const REMINDER_MIN = 5;
 const REMINDER_MAX = 240;
 
@@ -435,6 +454,13 @@ function RoutineTab({ s, L, update }: { s: Settings; L: L; update: (p: Partial<S
         />
       </div>
       <small>{L("routine.nightHint")}</small>
+      <div className="check">
+        {L("routine.sleep")}
+        <input type="time" value={s.sleepStart} onChange={(e) => e.target.value && update({ sleepStart: e.target.value })} aria-label={L("routine.sleepFrom")} />
+        {L("general.to")}
+        <input type="time" value={s.sleepEnd} onChange={(e) => e.target.value && update({ sleepEnd: e.target.value })} aria-label={L("routine.sleepTo")} />
+      </div>
+      <small>{L("routine.sleepHint")}</small>
 
       <h2>{L("routine.dayPlan")}</h2>
       <label className="check">

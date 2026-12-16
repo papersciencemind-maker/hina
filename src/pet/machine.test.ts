@@ -8,6 +8,8 @@ import {
   restingState,
   isNight,
   dayPeriod,
+  nightAwakeMs,
+  sleepHours,
   followUp,
   idleWeights,
   isAsleep,
@@ -64,11 +66,15 @@ describe("state machine", () => {
     // Daytime: idle until left alone for the nap threshold (10–15 min), then asleep.
     expect(restingState(9 * min, "day", 12 * min)).toBe("idle");
     expect(restingState(12 * min, "day", 12 * min)).toBe("sleeping");
-    // Night and lunch nap: back to sleep a minute after an interaction.
-    for (const p of ["night", "noon_nap"] as const) {
-      expect(restingState(30_000, p, 12 * min)).toBe("idle");
-      expect(restingState(min, p, 12 * min)).toBe("sleeping");
-    }
+    // Lunch nap: back to sleep a minute after an interaction.
+    expect(restingState(30_000, "noon_nap", 12 * min)).toBe("idle");
+    expect(restingState(min, "noon_nap", 12 * min)).toBe("sleeping");
+    // Night: woken she is sleepy for 1–3 minutes (1 after a timer or task).
+    expect(restingState(min, "night", 12 * min, 2 * min)).toBe("sleepy");
+    expect(restingState(2 * min, "night", 12 * min, 2 * min)).toBe("sleeping");
+    expect(restingState(min, "night", 12 * min)).toBe("sleeping");
+    expect(nightAwakeMs(0)).toBe(min);
+    expect(nightAwakeMs(1)).toBe(3 * min);
     // Drowsy: nods off after 3 minutes alone.
     expect(restingState(2 * min, "drowsy", 12 * min)).toBe("idle");
     expect(restingState(3 * min, "drowsy", 12 * min)).toBe("idle_doze");
@@ -78,10 +84,10 @@ describe("state machine", () => {
 
   it("parts of the day", () => {
     const at = (h: number, m: number) => dayPeriod(new Date(2026, 11, 3, h, m));
-    expect(at(21, 29)).toBe("day");
-    expect(at(21, 30)).toBe("drowsy");
-    expect(at(22, 29)).toBe("drowsy");
-    expect(at(22, 30)).toBe("night");
+    expect(at(21, 14)).toBe("day");
+    expect(at(21, 15)).toBe("drowsy");
+    expect(at(22, 14)).toBe("drowsy");
+    expect(at(22, 15)).toBe("night");
     expect(at(3, 0)).toBe("night");
     expect(at(4, 59)).toBe("night");
     expect(at(5, 0)).toBe("drowsy");
@@ -93,6 +99,11 @@ describe("state machine", () => {
     expect(at(13, 0)).toBe("day");
     expect(isNight(new Date(2026, 11, 3, 23, 0))).toBe(true);
     expect(isNight(new Date(2026, 11, 3, 6, 0))).toBe(false);
+    // Custom hours, also not crossing midnight.
+    const late = sleepHours("01:00", "09:00");
+    expect(dayPeriod(new Date(2026, 11, 3, 23, 0), late)).toBe("day");
+    expect(dayPeriod(new Date(2026, 11, 3, 0, 30), late)).toBe("drowsy");
+    expect(dayPeriod(new Date(2026, 11, 3, 8, 0), late)).toBe("night");
   });
 
   it("beanbag break, then maybe a nap", () => {

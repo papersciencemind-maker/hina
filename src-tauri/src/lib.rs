@@ -83,9 +83,9 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
-                .with_handler(|app, _shortcut, event| {
+                .with_handler(|app, shortcut, event| {
                     if event.state == tauri_plugin_global_shortcut::ShortcutState::Pressed {
-                        system::toggle_chat(app);
+                        system::on_shortcut(app, shortcut);
                     }
                 })
                 .build(),
@@ -119,9 +119,9 @@ pub fn run() {
                     let _ = window::enter_peek(&handle);
                 }
             }
-            let hotkey = app.state::<AppState>().settings().chat_hotkey;
-            if let Err(e) = system::set_hotkey(&handle, &hotkey) {
-                eprintln!("chat shortcut: {e}");
+            let settings = app.state::<AppState>().settings();
+            for (_, e) in system::set_hotkeys(&handle, &settings) {
+                eprintln!("shortcuts: {e}");
             }
             // Train the built-in task detector now, so the first message doesn't wait for it.
             if app.state::<AppState>().settings().task_detect != "off" {

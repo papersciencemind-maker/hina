@@ -252,10 +252,10 @@
   "taskCard.add": "Thêm",
   "taskCard.skip": "Bỏ qua",
   "general.startAtLogin": "Mở Hina khi đăng nhập máy",
-  "general.chatHotkey": "Phím tắt mở khung chat",
+  "general.chatHotkey": "Mở / đóng ô chat",
   "general.hotkeyNone": "(không dùng)",
   "general.hotkeyPress": "Bấm tổ hợp phím…",
-  "general.hotkeyHint": "Bấm vào ô rồi nhấn tổ hợp phím mới (cần Ctrl, Alt hoặc Super). Backspace để tắt. Dùng được ở mọi cửa sổ; trên Wayland có thể không hoạt động.",
+  "general.hotkeyHint": "Bấm vào ô rồi nhấn tổ hợp phím mới, Backspace để tắt. Phím tắt dùng được cả khi đang ở ứng dụng khác; trên Wayland có thể không hoạt động.",
   "web.title": "Internet",
   "web.allow": "Cho Hina tìm kiếm và đọc trang web",
   "web.hint": "Hina chỉ mở trang web công khai, không vào được máy bạn hay mạng nội bộ. Từ khóa tìm kiếm được gửi tới DuckDuckGo (hoặc Brave nếu có key).",
@@ -294,5 +294,14 @@
   "general.hiddenAlerts": "Khi Hina đang ẩn mà tới giờ hẹn",
   "general.hiddenPopup": "Hina hiện ra và báo (kèm thông báo máy)",
   "general.hiddenNotify": "Chỉ thông báo trên máy, Hina vẫn ẩn",
-  "general.hiddenAlertsHint": "Áp dụng cho đồng hồ đếm và việc trong lịch. Nhắc uống nước, vươn vai khi Hina ẩn luôn hiện ở thông báo máy."
+  "general.hiddenAlertsHint": "Áp dụng cho đồng hồ đếm và việc trong lịch. Nhắc uống nước, vươn vai khi Hina ẩn luôn hiện ở thông báo máy.",
+  "general.hotkeys": "Phím tắt",
+  "general.hideHotkey": "Ẩn / gọi Hina ra",
+  "general.noteHotkey": "Ghi chú nhanh",
+  "general.timerHotkey": "Mở đồng hồ đếm",
+  "general.taskHotkey": "Mở lịch công việc",
+  "routine.sleep": "Hina ngủ từ",
+  "routine.sleepFrom": "Giờ đi ngủ",
+  "routine.sleepTo": "Giờ thức dậy",
+  "routine.sleepHint": "Trong giờ này Hina ngủ. Gọi dậy thì ngái ngủ rồi ngủ lại sau 1–3 phút; có việc hoặc hết giờ đếm thì ngoi lên rồi ngủ lại sau 1 phút. Giấc trưa 11:45–13:00 giữ nguyên."
 }

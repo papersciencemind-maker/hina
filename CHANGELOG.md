@@ -5,6 +5,18 @@ and versions follow [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
+## [0.2.0-beta.3] – 2026-12-16
+
+- Without any AI, chat can now start countdowns ("hẹn giờ 10 phút"), mark a task done ("xong nộp
+  báo cáo"), list the week, tell the time and date, do simple sums and answer greetings; "cancel" and
+  "move" are no longer mistaken for new tasks. Vietnamese first, with common English forms.
+- Chat opened from the hide icon now appears next to the icon, and closing it puts the icon back
+  where it was.
+- Sleep hours are yours to set (Settings → Routine, default 22:15–05:00). Woken at night she is
+  drowsy and dozes off again after 1–3 minutes, or a minute after a task or countdown.
+- More global shortcuts: hide / come out, quick note, countdowns, calendar (Settings → General).
+- Chat: opens on the conversation at its newest message; Hina's avatar is her icon.
+
 ## [0.2.0-beta.2] – 2026-12-16
 
 - Countdowns: clearer timer panel; pick a length, then press Start.

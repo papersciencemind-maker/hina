@@ -919,14 +919,28 @@ fn detect_task(app: &AppHandle, text: &str) -> Option<(Msg, Option<Fallback>)> {
     let answer_here = |msg: Msg, reply: String| {
         push(&st, msg);
         log_said(app, &reply);
+        // Ends the "typing" state and shows a bubble when the chat box is closed.
+        let _ = app.emit("chat://reply", json!({"text": reply}));
         None
     };
+    // Things she can do herself (countdowns, "done", small talk…), see `intent::local`.
+    if let Some(command) = intent::local::command(text) {
+        use crate::intent::local::Command;
+        // Actions follow the detector's rule (here first without a cloud AI). Talk is left to
+        // any AI there is; hers is then only for when it fails.
+        let act = matches!(command, Command::Timer { .. } | Command::Done { .. });
+        if (act && first) || provider.is_none() {
+            let reply = run_command(app, &s.language, command, now);
+            return answer_here(msg, reply);
+        }
+        return Some((msg, Some(Fallback { line: String::new(), card: None, command: Some(command) })));
+    }
     match (d.intent, d.task) {
         (Intent::Add, Some(task)) if d.confidence >= intent::ADD_THRESHOLD => {
             let Ok(task) = tasks::validate(task) else { return Some((msg, None)) };
             let line = |offline| local_line(&s.language, LocalLine::Proposed { task: task.clone(), today: now.date_naive(), offline });
             if !first {
-                return Some((msg, Some(Fallback { line: line(true), card: Some(task.clone()) })));
+                return Some((msg, Some(Fallback { line: line(true), card: Some(task.clone()), command: None })));
             }
             let _ = app.emit("chat://task", json!({"task": task, "saved": false}));
             if provider.is_none() {
@@ -940,7 +954,7 @@ fn detect_task(app: &AppHandle, text: &str) -> Option<(Msg, Option<Fallback>)> {
                 task.title
             );
             msg.display = Some(text.to_string());
-            Some((msg, Some(Fallback { line: line(true), card: None })))
+            Some((msg, Some(Fallback { line: line(true), card: None, command: None })))
         }
         (Intent::List, _) => {
             let day = d.when.date;
@@ -953,7 +967,7 @@ fn detect_task(app: &AppHandle, text: &str) -> Option<(Msg, Option<Fallback>)> {
             };
             let reply = local_line(&s.language, LocalLine::Agenda { day, today: now.date_naive(), titles });
             // With an AI, it answers; this is only for when it can't be reached.
-            if provider.is_some() { Some((msg, Some(Fallback { line: reply, card: None }))) } else { answer_here(msg, reply) }
+            if provider.is_some() { Some((msg, Some(Fallback { line: reply, card: None, command: None }))) } else { answer_here(msg, reply) }
         }
         _ => Some((msg, None)),
     }
@@ -964,6 +978,104 @@ fn detect_task(app: &AppHandle, text: &str) -> Option<(Msg, Option<Fallback>)> {
 pub struct Fallback {
     line: String,
     card: Option<tasks::Task>,
+    /// Something to do only now that the AI has failed; its reply replaces `line`.
+    command: Option<crate::intent::local::Command>,
+}
+
+/// Do what a local command asks and word the answer (Vietnamese and English; Japanese and
+/// Chinese users get the English form).
+fn run_command(app: &AppHandle, lang: &str, command: crate::intent::local::Command, now: chrono::DateTime<Local>) -> String {
+    use crate::intent::local::Command;
+    use chrono::{Datelike, Duration, Timelike};
+    let st = state(app);
+    let vi = lang == "vi";
+    let say = |v: &str, e: &str| (if vi { v } else { e }).to_string();
+    match command {
+        Command::Timer { seconds, label } => {
+            crate::scheduler::start_countdown(app, seconds, &label);
+            let (h, m, sec) = (seconds / 3600, seconds % 3600 / 60, seconds % 60);
+            let units = if vi { ["giờ", "phút", "giây"] } else { ["h", "min", "s"] };
+            let length = [h, m, sec].iter().zip(units).filter(|(n, _)| **n > 0).map(|(n, u)| format!("{n} {u}")).collect::<Vec<_>>().join(" ");
+            let name = if label.is_empty() { String::new() } else { format!(" ({label})") };
+            if vi { format!("⏱️ Em bắt đầu đếm {length}{name} rồi nè. Hết giờ em báo!") } else { format!("⏱️ Counting down {length}{name}. I'll tell you when it ends!") }
+        }
+        Command::Done { words } => {
+            let today = now.date_naive().format("%Y-%m-%d").to_string();
+            let mut book = st.tasks.lock().unwrap();
+            let open: Vec<(String, String)> = book.tasks.iter().filter(|t| !t.done && t.date <= today).map(|t| (t.id.clone(), t.title.clone())).collect();
+            // Every word said must be in the title.
+            let found: Vec<&(String, String)> = open
+                .iter()
+                .filter(|(_, title)| {
+                    let t = crate::intent::normalize(title);
+                    let t: Vec<&str> = t.split(|c: char| !c.is_alphanumeric()).collect();
+                    !words.is_empty() && words.iter().all(|w| t.contains(&w.as_str()))
+                })
+                .collect();
+            if let [(id, title)] = found.as_slice() {
+                if let Ok(t) = book.get_mut(id) {
+                    t.done = true;
+                    t.started_at = None;
+                }
+                crate::tasks::save(&st.data_dir, &book);
+                let _ = app.emit("tasks://changed", &book.tasks);
+                return if vi { format!("✅ Em đánh dấu xong việc \"{title}\" rồi. Giỏi lắm!") } else { format!("✅ Marked \"{title}\" as done. Well done!") };
+            }
+            if open.is_empty() {
+                return say("Trong lịch không còn việc nào đang chờ. Nghỉ tay chút nha!", "Nothing is waiting in the calendar. Take a break!");
+            }
+            let list = open.iter().take(8).map(|(_, t)| format!("• {t}")).collect::<Vec<_>>().join("\n");
+            let head = say("Em chưa biết việc nào. Nhắn \"xong <tên việc>\" hoặc bấm ☐ trong 📅 nha:", "I'm not sure which one. Say \"done <name>\" or tick it in 📅:");
+            format!("{head}\n{list}")
+        }
+        Command::Week { next } => {
+            let today = now.date_naive();
+            let monday = today - Duration::days(today.weekday().num_days_from_monday() as i64);
+            let (from, to) = if next { (monday + Duration::days(7), monday + Duration::days(13)) } else { (today, monday + Duration::days(6)) };
+            let (from_s, to_s) = (from.format("%Y-%m-%d").to_string(), to.format("%Y-%m-%d").to_string());
+            let book = st.tasks.lock().unwrap();
+            let lines: Vec<String> = book
+                .tasks
+                .iter()
+                .filter(|t| !t.done && t.date >= from_s && t.date <= to_s)
+                .map(|t| {
+                    let day = chrono::NaiveDate::parse_from_str(&t.date, "%Y-%m-%d").map(|d| d.format("%d/%m").to_string()).unwrap_or_default();
+                    format!("• {day} {}{}", t.time.as_deref().map(|x| format!("{x} ")).unwrap_or_default(), t.title)
+                })
+                .collect();
+            let week = if next { say("Tuần sau", "Next week") } else { say("Tuần này", "This week") };
+            if lines.is_empty() {
+                return if vi { format!("{week} chưa có việc nào trong lịch.") } else { format!("{week}: nothing in the calendar yet.") };
+            }
+            let head = if vi { format!("{week} có {} việc:", lines.len()) } else { format!("{week}: {} task(s)", lines.len()) };
+            format!("{head}\n{}", lines.join("\n"))
+        }
+        Command::Greeting => say("Chào bạn! 🌸 Em đây. Bạn cần nhắc việc hay hẹn giờ không?", "Hi there! 🌸 Need a reminder or a countdown?"),
+        Command::Thanks => say("Không có chi đâu nè~ 💕", "You're very welcome~ 💕"),
+        Command::GoodNight => say("Chúc ngủ ngon! 🌙 Nhớ để điện thoại xa một chút nha.", "Good night! 🌙 Sleep well."),
+        Command::Time => format!("{} {:02}:{:02}.", say("Bây giờ là", "It's"), now.hour(), now.minute()),
+        Command::Date => {
+            let day = now.weekday().num_days_from_monday() as usize;
+            let names = if vi {
+                ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật"]
+            } else {
+                ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+            };
+            format!("{} {}, {}.", say("Hôm nay là", "Today is"), names[day], now.format("%d/%m/%Y"))
+        }
+        Command::Help => say(
+            "Chưa có AI thì em vẫn làm được:\n• \"nhắc tôi họp 3h chiều mai\"\n• \"hẹn giờ 10 phút luộc trứng\"\n• \"hôm nay / tuần này có việc gì\"\n• \"xong <tên việc>\"\n• \"ghi chú: mua sữa\"\n• mấy giờ, thứ mấy, \"tính 25*4\"",
+            "Without an AI I can still:\n• \"remind me to call mom at 7pm\"\n• \"set a timer for 10 minutes\"\n• \"what do I have today / this week\"\n• \"done <task name>\"\n• \"note: buy milk\"\n• the time, the date, \"calculate 25*4\"",
+        ),
+        Command::Sum { value } => {
+            let v = if value.fract() == 0.0 && value.abs() < 1e15 { format!("{value:.0}") } else { format!("{:.4}", value).trim_end_matches('0').trim_end_matches('.').to_string() };
+            format!("🧮 = {v}")
+        }
+        Command::CantEdit => say(
+            "Chưa có AI thì em chưa huỷ hay dời được qua chat. Bạn mở 📅 (việc) hoặc ⏱️ (đồng hồ) để sửa nha.",
+            "Without an AI I can't cancel or move things from the chat yet. Use 📅 (tasks) or ⏱️ (countdowns).",
+        ),
+    }
 }
 
 enum LocalLine {
@@ -1055,7 +1167,11 @@ async fn send_msg(app: AppHandle, msg: Msg, fallback: Option<Fallback>) {
                 if let Some(task) = f.card {
                     let _ = app.emit("chat://task", json!({"task": task, "saved": false}));
                 }
-                log_said(&app, &f.line);
+                let line = match f.command {
+                    Some(c) => run_command(&app, &app.state::<AppState>().settings().language, c, Local::now()),
+                    None => f.line,
+                };
+                log_said(&app, &line);
             }
         }
     }

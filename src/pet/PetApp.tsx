@@ -23,7 +23,6 @@ import type { LoadedSkin } from "../skin/types";
 import { Markdown, hhmm, stripNotePrefix } from "../chat/Cards";
 import { ChatBox } from "../chat/ChatBox";
 import { countdownName } from "../chat/TimerPanel";
-import { imageUrl, stillImage } from "../skin/skin";
 import { PetSprite, type Zone } from "./PetSprite";
 import { Onboarding } from "./Onboarding";
 import hideIcon from "../assets/hide_icon.png";
@@ -35,6 +34,9 @@ import {
   idleDelay,
   idleDuration,
   dayPeriod,
+  nightAwakeMs,
+  sleepHours,
+  NIGHT_ALERT_MS,
   followUp,
   idleWeights,
   isAsleep,
@@ -110,6 +112,7 @@ export default function PetApp() {
 
   const lastInteraction = useRef(Date.now());
   const sleepAfter = useRef(sleepAfterMs(Math.random()));
+  const nightAwake = useRef(nightAwakeMs(Math.random()));
   /** Idle action to start as soon as the current one ends (a nap after the beanbag, or what she
    * does after a reminder woke her). */
   const queuedIdle = useRef<string | undefined>(undefined);
@@ -150,6 +153,7 @@ export default function PetApp() {
   const touch = () => {
     lastInteraction.current = Date.now();
     sleepAfter.current = sleepAfterMs(Math.random());
+    nightAwake.current = nightAwakeMs(Math.random());
     queuedIdle.current = undefined;
     nextIdleAt.current = Date.now() + idleDelay(Math.random(), settingsRef.current?.idleTiming);
     setModel((m) => clearLayer(m, "idleAction"));
@@ -241,10 +245,12 @@ export default function PetApp() {
     else say("greet", {}, 6000);
   }, [profile, settings, say]);
 
+  const periodAt = (n: number) => dayPeriod(new Date(n), sleepHours(settings?.sleepStart, settings?.sleepEnd));
+
   /** Idle, or asleep / nodding off when left alone long enough (see restingState for the hours).
    * The chat box keeps her awake. */
   const restingAt = (n: number) =>
-    chatOpen ? "idle" : restingState(n - lastInteraction.current, dayPeriod(new Date(n)), sleepAfter.current);
+    chatOpen ? "idle" : restingState(n - lastInteraction.current, periodAt(n), sleepAfter.current, nightAwake.current);
 
   // ---------- clock: expiries + idle actions ----------
   useEffect(() => {
@@ -261,7 +267,7 @@ export default function PetApp() {
     const n = now;
     if (n < nextIdleAt.current || peeking || bubble || input || menuOpen || chatOpen) return;
     if (activeLayer(model, n) || restingAt(n) !== "idle") return;
-    const period = dayPeriod(new Date(n));
+    const period = periodAt(n);
     const timing = settings?.idleTiming;
     const s = queuedIdle.current ?? pickIdle(idleWeights(persona, period), lastIdle.current, Math.random());
     queuedIdle.current = undefined;
@@ -295,6 +301,8 @@ export default function PetApp() {
   /** Something to open once Hina is back from hiding (picked from the hide icon's menu). */
   const afterPeek = useRef<"note" | null>(null);
   useEvent<boolean>("pet://icon-hover", setIconHover);
+  // The quick-note shortcut.
+  useEvent("pet://note", () => openInput("note"));
   // A new version is out (checked in the background, told once per version).
   useEvent<UpdateInfo>("pet://update", (u) => {
     setBubble({ kind: "update", text: line(lang, persona, "updateAvailable", { user, version: u.version }) });
@@ -330,7 +338,12 @@ export default function PetApp() {
    * her phone, has a snack or juggles. At night and during the lunch nap she goes back to sleep. */
   const wakeForReminder = () => {
     const n = Date.now();
-    const period = dayPeriod(new Date(n));
+    const period = periodAt(n);
+    // In her sleep hours: she comes up for it and goes back to sleep a minute later.
+    if (period === "night" || period === "noon_nap") {
+      lastInteraction.current = n;
+      nightAwake.current = NIGHT_ALERT_MS;
+    }
     const asleep = restingAt(n) !== "idle" || isAsleep(model.idleAction?.state ?? "");
     if (asleep && (period === "day" || period === "drowsy")) {
       lastInteraction.current = n;
@@ -701,7 +714,6 @@ export default function PetApp() {
   ];
 
   const showBubble = !peeking && !chatOpen && (bubble || input || toolName);
-  const avatar = imageUrl(skin, stillImage(skin, (skin.manifest.states.idle ?? skin.manifest.states[skin.manifest.fallback]).images[0]));
 
   return (
     <div
@@ -729,7 +741,7 @@ export default function PetApp() {
       <ChatBox
         settings={settings}
         user={user}
-        avatar={avatar}
+        avatar={hideIcon}
         open={chatOpen}
         onClose={closeChat}
         onTyping={() => layer("typing", "typing", 1500)}

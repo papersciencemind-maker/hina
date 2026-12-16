@@ -25,6 +25,8 @@ pub struct AppState {
     /// The chat was opened from the hide icon: closing it goes back to the icon. Holds where
     /// Hina stood before hiding, so she still comes back there.
     pub chat_from_peek: Mutex<Option<Option<(i32, i32)>>>,
+    /// Where the hide icon was when the chat was opened from it.
+    pub icon_pos: Mutex<Option<(i32, i32)>>,
     pub peeking: AtomicBool,
     /// Files the user dropped on Hina (read-only grant).
     pub dropped: Mutex<HashSet<PathBuf>>,
@@ -60,6 +62,7 @@ impl AppState {
             hit_rects: Mutex::new(Vec::new()),
             pre_peek: Mutex::new(None),
             chat_from_peek: Mutex::new(None),
+            icon_pos: Mutex::new(None),
             peeking: AtomicBool::new(false),
             dropped: Mutex::new(HashSet::new()),
             plans: Mutex::new(HashMap::new()),

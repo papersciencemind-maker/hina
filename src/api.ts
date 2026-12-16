@@ -56,11 +56,18 @@ export interface Settings {
   startAtLogin: boolean;
   /** Global shortcut for the chat box, e.g. "Ctrl+Alt+H"; "" = none. */
   chatHotkey: string;
+  hideHotkey: string;
+  noteHotkey: string;
+  timerHotkey: string;
+  taskHotkey: string;
   /** Hide mode: icon size in px, screen corner, and opacity (0.2–1). */
   hideIconSize: number;
   hideCorner: "top-left" | "top-right" | "bottom-left" | "bottom-right";
   /** Timer / task time while hiding: come out, or only a system notification. */
   hiddenAlerts: "popup" | "notify";
+  /** Her sleep hours, "HH:MM". */
+  sleepStart: string;
+  sleepEnd: string;
   hideOpacity: number;
   /** Read today's tasks when Hina is first opened each day. */
   agendaAtStart: boolean;

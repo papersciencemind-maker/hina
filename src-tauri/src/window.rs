@@ -340,8 +340,12 @@ pub fn open_settings(app: &AppHandle, tab: Option<&str>) -> tauri::Result<()> {
 pub fn set_chat_open(app: &AppHandle, open: bool) -> tauri::Result<()> {
     let st = state(app);
     let Some(win) = pet(app) else { return Ok(()) };
+    // Opened from the hide icon: the box appears next to the icon, not where she stood before.
+    let mut icon = None;
     if open && st.peeking.load(Ordering::SeqCst) {
         let before = *st.pre_peek.lock().unwrap();
+        icon = win.outer_position().ok().zip(win.outer_size().ok());
+        *st.icon_pos.lock().unwrap() = icon.map(|(p, _)| (p.x, p.y));
         let _ = exit_peek(app);
         *st.chat_from_peek.lock().unwrap() = Some(before);
     }
@@ -354,6 +358,10 @@ pub fn set_chat_open(app: &AppHandle, open: bool) -> tauri::Result<()> {
             let _ = app.emit("pet://chat-open", false);
             enter_peek(app)?;
             *st.pre_peek.lock().unwrap() = before;
+            // Back where the icon was (she may have been dragged out of her corner).
+            if let Some((x, y)) = st.icon_pos.lock().unwrap().take() {
+                let _ = win.set_position(PhysicalPosition::new(x, y));
+            }
             return Ok(());
         }
     }
@@ -363,8 +371,9 @@ pub fn set_chat_open(app: &AppHandle, open: bool) -> tauri::Result<()> {
     let (lw, lh) = if open { s.chat_size.unwrap_or((CHAT_W, CHAT_H)) } else { layout(s.size) };
     let _ = win.set_min_size(open.then(|| LogicalSize::new(CHAT_MIN.0, CHAT_MIN.1)));
     let new = LogicalSize::new(lw, lh).to_physical::<u32>(scale);
-    let (pos, old) = match *LAST_GEOMETRY.lock().unwrap() {
-        Some((p, s, at)) if at.elapsed() < GEOMETRY_TRUST => (p, s),
+    let (pos, old) = match (icon, *LAST_GEOMETRY.lock().unwrap()) {
+        (Some(icon), _) => icon,
+        (None, Some((p, s, at))) if at.elapsed() < GEOMETRY_TRUST => (p, s),
         _ => (win.outer_position()?, win.outer_size()?),
     };
     let cx = pos.x + old.width as i32 / 2;

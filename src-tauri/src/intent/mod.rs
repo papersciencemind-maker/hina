@@ -9,6 +9,7 @@
 //!
 //! Vietnamese and English; accents are optional ("nhac toi mai 3h hop" works).
 
+pub mod local;
 pub mod when;
 
 use crate::tasks::Task;
@@ -353,7 +354,12 @@ pub fn detect(text: &str, now: DateTime<Local>) -> Detection {
     let task = (intent == Intent::Add).then(|| title(text, &norm, &when.spans)).filter(|t| t.chars().count() >= 2).map(|t| Task {
         title: t.chars().take(120).collect(),
         date: when.date.format("%Y-%m-%d").to_string(),
-        time: when.time.map(|t| t.format("%H:%M").to_string()),
+        // "tối nay" / "tối mai" with no hour: eight in the evening. Only with the accent:
+        // "toi" alone also reads as "tôi".
+        time: when
+            .time
+            .map(|t| t.format("%H:%M").to_string())
+            .or_else(|| ["tối nay", "tối mai"].iter().any(|w| text.to_lowercase().contains(w)).then(|| "20:00".to_string())),
         minutes: when.minutes,
         ..Default::default()
     });

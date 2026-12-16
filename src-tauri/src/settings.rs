@@ -80,6 +80,11 @@ pub struct Settings {
     pub start_at_login: bool,
     /// Global shortcut that opens / closes the chat box, e.g. "Ctrl+Alt+H"; empty = none.
     pub chat_hotkey: String,
+    /// More global shortcuts: hide / come out, quick note, countdowns, calendar.
+    pub hide_hotkey: String,
+    pub note_hotkey: String,
+    pub timer_hotkey: String,
+    pub task_hotkey: String,
     /// Hide mode: Hina becomes a small icon in a corner of the screen.
     /// Icon size in logical px.
     pub hide_icon_size: u32,
@@ -99,6 +104,9 @@ pub struct Settings {
     pub morning_at_start: bool,
     /// …and at this time ("HH:MM") if she is running; `None` = no fixed time.
     pub morning_time: Option<String>,
+    /// Her sleep hours ("HH:MM"): she sleeps, and is sleepy when woken.
+    pub sleep_start: String,
+    pub sleep_end: String,
     /// Good-night message at this time ("HH:MM"); `None` = off.
     pub night_time: Option<String>,
     /// Built-in task detector in chat: "auto" (when no AI is set up or the AI runs on this
@@ -185,6 +193,10 @@ impl Default for Settings {
             hidden: false,
             start_at_login: false,
             chat_hotkey: "Ctrl+Alt+H".into(),
+            hide_hotkey: "Ctrl+Alt+J".into(),
+            note_hotkey: "Ctrl+Alt+N".into(),
+            timer_hotkey: "Ctrl+Alt+G".into(),
+            task_hotkey: "Ctrl+Alt+K".into(),
             hide_icon_size: 96,
             hide_corner: "bottom-right".into(),
             hide_opacity: 0.75,
@@ -195,6 +207,8 @@ impl Default for Settings {
             morning_at_start: true,
             morning_time: Some("07:00".into()),
             night_time: Some("22:00".into()),
+            sleep_start: "22:15".into(),
+            sleep_end: "05:00".into(),
             task_detect: "auto".into(),
             auto_update: true,
             update_notified: None,
@@ -268,7 +282,9 @@ impl Settings {
         }
         self.history_days = self.history_days.min(3650);
         self.hide_icon_size = self.hide_icon_size.clamp(HIDE_ICON_MIN, HIDE_ICON_MAX);
-        self.chat_hotkey = self.chat_hotkey.trim().chars().take(40).collect();
+        for k in [&mut self.chat_hotkey, &mut self.hide_hotkey, &mut self.note_hotkey, &mut self.timer_hotkey, &mut self.task_hotkey] {
+            *k = k.trim().chars().take(40).collect();
+        }
         if !HIDE_CORNERS.contains(&self.hide_corner.as_str()) {
             self.hide_corner = "bottom-right".into();
         }
@@ -287,6 +303,12 @@ impl Settings {
         }
         if self.night_time.as_deref().is_some_and(|t| crate::tasks::parse_time(t).is_err()) {
             self.night_time = Some("22:00".into());
+        }
+        if crate::tasks::parse_time(&self.sleep_start).is_err() {
+            self.sleep_start = "22:15".into();
+        }
+        if crate::tasks::parse_time(&self.sleep_end).is_err() {
+            self.sleep_end = "05:00".into();
         }
         if self.agenda_time.as_deref().is_some_and(|t| crate::tasks::parse_time(t).is_err()) {
             self.agenda_time = Some("08:00".into());

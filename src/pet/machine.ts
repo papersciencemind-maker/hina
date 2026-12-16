@@ -51,50 +51,70 @@ export function current(m: Model, now: number, resting: string): string {
   return l ? m[l]!.state : resting;
 }
 
-/** Sleep hours (local time): 22:30 – 05:00. */
-export const NIGHT_START_MIN = 22 * 60 + 30;
-export const NIGHT_END_MIN = 5 * 60;
+/** Her sleep hours, in minutes of the day (Settings → Routine; default 22:15 – 05:00). */
+export interface SleepHours {
+  start: number;
+  end: number;
+}
+export const DEFAULT_SLEEP: SleepHours = { start: 22 * 60 + 15, end: 5 * 60 };
+
+const minutesOf = (hhmm: string | undefined, fallback: number) => {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm ?? "");
+  return m ? Number(m[1]) * 60 + Number(m[2]) : fallback;
+};
+export const sleepHours = (start?: string, end?: string): SleepHours => ({
+  start: minutesOf(start, DEFAULT_SLEEP.start),
+  end: minutesOf(end, DEFAULT_SLEEP.end),
+});
 /** Lunch nap: 11:45 – 13:00. */
 export const NOON_NAP_START_MIN = 11 * 60 + 45;
 export const NOON_NAP_END_MIN = 13 * 60;
-/** Drowsy (she nods off): the hour before bed, 21:30 – 22:30, and early morning, 05:00 – 07:30. */
-export const DROWSY_SPANS: [number, number][] = [
-  [21 * 60 + 30, NIGHT_START_MIN],
-  [NIGHT_END_MIN, 7 * 60 + 30],
-];
-
 /** Part of the day that decides how sleepy she is. */
 export type DayPeriod = "night" | "noon_nap" | "drowsy" | "day";
 
 const minuteOfDay = (d: Date) => d.getHours() * 60 + d.getMinutes();
 
-export function dayPeriod(d: Date): DayPeriod {
+/** Is minute `m` in [from, to)? Spans may run past midnight. */
+const within = (m: number, from: number, to: number) => {
+  const day = 24 * 60;
+  const length = (((to - from) % day) + day) % day;
+  return (((m - from) % day) + day) % day < length;
+};
+
+/** Night = her sleep hours; drowsy = the hour before them and 2½ hours after. */
+export function dayPeriod(d: Date, sleep: SleepHours = DEFAULT_SLEEP): DayPeriod {
   const m = minuteOfDay(d);
-  if (m >= NIGHT_START_MIN || m < NIGHT_END_MIN) return "night";
+  if (within(m, sleep.start, sleep.end)) return "night";
   if (m >= NOON_NAP_START_MIN && m < NOON_NAP_END_MIN) return "noon_nap";
-  if (DROWSY_SPANS.some(([a, b]) => m >= a && m < b)) return "drowsy";
+  if (within(m, sleep.start - 60, sleep.start) || within(m, sleep.end, sleep.end + 150)) return "drowsy";
   return "day";
 }
-export const isNight = (d: Date) => dayPeriod(d) === "night";
+export const isNight = (d: Date, sleep?: SleepHours) => dayPeriod(d, sleep) === "night";
 
 /** In the daytime she falls asleep after 10–15 minutes without any interaction. */
 export const sleepAfterMs = (rand: number) => 600_000 + rand * 300_000;
-/** During sleep hours (night, lunch nap) she goes back to sleep this soon after an interaction. */
-export const NIGHT_AWAKE_MS = 60_000;
+/** During the lunch nap she goes back to sleep this soon after an interaction. */
+export const NOON_AWAKE_MS = 60_000;
+/** Woken at night she stays up, sleepy, for 1–3 minutes. */
+export const nightAwakeMs = (rand: number) => 60_000 + rand * 120_000;
+/** Up for a timer or a task at night: back to sleep after a minute. */
+export const NIGHT_ALERT_MS = 60_000;
 /** While drowsy she nods off after this long alone. */
 export const DROWSY_AFTER_MS = 180_000;
 
 /**
  * Resting state when no overlay is active:
- * - night and lunch nap: "sleeping" a minute after the last interaction;
+ * - night: "sleepy" for `nightAwake` ms after the last interaction, then "sleeping";
+ * - lunch nap: "sleeping" a minute after the last interaction;
  * - drowsy (late evening, early morning): "idle_doze" (nodding off) after 3 minutes alone;
  * - daytime: "sleeping" after `sleepAfter` ms alone.
  */
-export function restingState(idleMs: number, period: DayPeriod, sleepAfter: number): string {
+export function restingState(idleMs: number, period: DayPeriod, sleepAfter: number, nightAwake = NIGHT_ALERT_MS): string {
   switch (period) {
     case "night":
+      return idleMs >= nightAwake ? "sleeping" : "sleepy";
     case "noon_nap":
-      return idleMs >= NIGHT_AWAKE_MS ? "sleeping" : "idle";
+      return idleMs >= NOON_AWAKE_MS ? "sleeping" : "idle";
     case "drowsy":
       return idleMs >= DROWSY_AFTER_MS ? "idle_doze" : "idle";
     default:
@@ -188,6 +208,8 @@ export function skinChain(state: string): string[] {
     idle_play: ["idle_play", "idle_exercise"],
     idle_daydream: ["idle_daydream", "thinking"],
     idle_doze: ["idle_doze", "sleeping"],
+    // Woken at night: a skin can draw this one (pajamas); else she nods off.
+    sleepy: ["sleepy", "idle_doze", "sleeping"],
     idle_nap: ["sleeping", "idle_doze"],
     idle_beanbag: ["idle_beanbag", "idle_phone"],
     idle_read: ["idle_read", "idle_phone"],

@@ -242,6 +242,23 @@ reached, she still says what she noted (or reads the calendar) under the error. 
 off. A time without am/pm is a guess (for today, the next time it comes; "3h" on another day means
 15:00), so check the card before pressing Add.
 
+## Sleep and shortcuts
+
+Hina sleeps from 22:15 to 05:00 (Settings → Routine). Wake her then and she is drowsy, and dozes off
+again after 1–3 minutes; for a task or a countdown she comes up and is asleep again a minute later.
+
+| Shortcut (change in Settings → General) | Does |
+|---|---|
+| Ctrl+Alt+H | Open / close the chat |
+| Ctrl+Alt+J | Hide / bring her back |
+| Ctrl+Alt+N | Quick note |
+| Ctrl+Alt+G | Countdowns |
+| Ctrl+Alt+K | Calendar |
+
+**Without an AI** you can still type: "hẹn giờ 10 phút luộc trứng" (countdown), "xong nộp báo cáo"
+(marks it done), "tuần này có việc gì", "mấy giờ rồi", "hôm nay thứ mấy", "tính 25*4", and greetings.
+"Bạn làm được gì" lists them. Cancelling or moving a task is done in 📅.
+
 ## Countdowns
 
 Press **⏱️** in the chat box. Pick a quick length (5′ … 60′), use **−** / **＋**, or type one

@@ -154,11 +154,28 @@ export function ChatBox({ settings, user, avatar, open, onClose, onTyping, onNee
   useEffect(() => {
     void refresh();
   }, [limit]);
-  // Opening the chat shows the latest messages, wherever it was left.
+  // Opening the chat shows the conversation (or the panel a shortcut asked for) at its latest
+  // message, wherever it was left.
+  const openRef = useRef(open);
+  openRef.current = open;
+  const wantedPanel = useRef<"tasks" | "timers" | null>(null);
+  useEvent<"tasks" | "timers">("chat://panel", (p) => {
+    if (openRef.current) setPanel(p);
+    else wantedPanel.current = p;
+  });
   useLayoutEffect(() => {
     if (!open) return;
+    setPanel(wantedPanel.current ?? "chat");
+    wantedPanel.current = null;
     stickRef.current = true;
     setAwayFromBottom(false);
+    // The window grows to chat size a moment later: jump (not glide) again once it has.
+    const jump = () => {
+      const el = listRef.current;
+      if (el && stickRef.current) el.scrollTop = el.scrollHeight;
+    };
+    const ids = [0, 60, 200, 500].map((ms) => window.setTimeout(jump, ms));
+    return () => ids.forEach((id) => window.clearTimeout(id));
   }, [open]);
   useLayoutEffect(() => {
     const el = listRef.current;
@@ -171,7 +188,12 @@ export function ChatBox({ settings, user, avatar, open, onClose, onTyping, onNee
       return;
     }
     if (stickRef.current) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
-  }, [history, thinking, cards, open]);
+  }, [history, thinking, cards]);
+  // Back from the calendar / countdowns: the list is new, show its end.
+  useLayoutEffect(() => {
+    const el = listRef.current;
+    if (panel === "chat" && el) el.scrollTop = el.scrollHeight;
+  }, [panel]);
   const toLatest = () => {
     stickRef.current = true;
     setAwayFromBottom(false);

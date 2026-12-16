@@ -154,14 +154,18 @@ pub fn get_settings(state: State<'_, AppState>) -> Settings {
 pub fn update_settings(app: AppHandle, state: State<'_, AppState>, patch: serde_json::Value) -> Res<Settings> {
     let before = state.settings();
     let s = state.update_settings(&app, |s| s.apply_patch(patch))?;
-    if s.chat_hotkey != before.chat_hotkey
-        && let Err(e) = crate::system::set_hotkey(&app, &s.chat_hotkey)
-    {
-        // Keep the shortcut that worked.
-        let old = before.chat_hotkey.clone();
-        let _ = crate::system::set_hotkey(&app, &old);
+    let keys = |s: &Settings| {
+        [&s.chat_hotkey, &s.hide_hotkey, &s.note_hotkey, &s.timer_hotkey, &s.task_hotkey].map(String::clone)
+    };
+    // Only a shortcut being changed now is refused; one already taken stays as it is.
+    let changed: Vec<String> = keys(&s).into_iter().zip(keys(&before)).filter(|(new, old)| new != old).map(|(new, _)| new).collect();
+    let failed = if changed.is_empty() { Vec::new() } else { crate::system::set_hotkeys(&app, &s) };
+    if let Some((_, e)) = failed.into_iter().find(|(k, _)| changed.contains(k)) {
+        // Keep the shortcuts that worked.
+        let _ = crate::system::set_hotkeys(&app, &before);
+        let [chat, hide, note, timer, task] = keys(&before);
         state.update_settings(&app, |s| {
-            s.chat_hotkey = old;
+            (s.chat_hotkey, s.hide_hotkey, s.note_hotkey, s.timer_hotkey, s.task_hotkey) = (chat, hide, note, timer, task);
             Ok(())
         })?;
         return Err(e);
