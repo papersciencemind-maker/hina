@@ -84,6 +84,24 @@ jobs:
 
       - run: npm ci
 
+      # Release notes: the CHANGELOG section of this version (or [Unreleased]); Hina shows them
+      # in Settings → General → Updates before the user installs.
+      - name: Release notes from CHANGELOG
+        id: notes
+        shell: bash
+        run: |
+          tag="${{ inputs.tag || github.ref_name }}"
+          ver="${tag#v}"
+          for h in "$ver" "Unreleased"; do
+            body="$(awk -v h="$h" 'index($0, "## [" h "]") == 1 {on=1; next} /^## \[/ {on=0} on' CHANGELOG.md)"
+            [ -n "$(echo "$body" | tr -d '[:space:]')" ] && break
+          done
+          {
+            echo "body<<NOTES_EOF"
+            echo "$body"
+            echo "NOTES_EOF"
+          } >> "$GITHUB_OUTPUT"
+
       # Updates: each installer is signed (key in the repository secrets) and the release gets a
       # latest.json that Hina reads to find new versions. Local builds skip this (no key needed).
       - uses: tauri-apps/tauri-action@v0
@@ -95,7 +113,7 @@ jobs:
           tagName: ${{ inputs.tag || github.ref_name }}
           releaseName: Hina ${{ inputs.tag || github.ref_name }}
           releaseBody: |
-            See CHANGELOG.md for what's new.
+            ${{ steps.notes.outputs.body }}
 
             - **Linux** (tested): AppImage or .deb.
             - **Windows / macOS** (experimental, not tested yet): the installers are not signed.
