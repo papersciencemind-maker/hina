@@ -245,6 +245,7 @@ pub fn run() {
             commands::list_timers,
             commands::cancel_timer,
             commands::start_countdown,
+            commands::notify_user,
             commands::tasks_list,
             commands::task_save,
             commands::task_delete,

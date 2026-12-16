@@ -87,6 +87,8 @@ pub struct Settings {
     pub hide_corner: String,
     /// Icon opacity when the mouse is not over it (0.2–1).
     pub hide_opacity: f64,
+    /// When a timer or task time comes while she's hiding: "popup" (she comes out) or "notify".
+    pub hidden_alerts: String,
     /// Hina reads today's tasks when she is first opened each day.
     pub agenda_at_start: bool,
     /// …and at this time ("HH:MM") if she is running; `None` = no fixed time.
@@ -186,6 +188,7 @@ impl Default for Settings {
             hide_icon_size: 96,
             hide_corner: "bottom-right".into(),
             hide_opacity: 0.75,
+            hidden_alerts: "popup".into(),
             agenda_at_start: true,
             agenda_time: Some("08:00".into()),
             review_time: Some("17:30".into()),
@@ -268,6 +271,9 @@ impl Settings {
         self.chat_hotkey = self.chat_hotkey.trim().chars().take(40).collect();
         if !HIDE_CORNERS.contains(&self.hide_corner.as_str()) {
             self.hide_corner = "bottom-right".into();
+        }
+        if self.hidden_alerts != "notify" {
+            self.hidden_alerts = "popup".into();
         }
         self.hide_opacity = if self.hide_opacity.is_finite() { self.hide_opacity.clamp(0.2, 1.0) } else { 0.75 };
         if !TASK_DETECT.contains(&self.task_detect.as_str()) {

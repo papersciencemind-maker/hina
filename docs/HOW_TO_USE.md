@@ -56,6 +56,10 @@ When she's hiding (peek-a-boo) she shrinks to a small icon of her head in a corn
 icon to bring her back, drag it to move it, right-click it for Come out · Chat · Quick note · Settings · Close. A chat opened from the icon goes back to the icon when you close it. Settings → General → **Hide mode** sets the icon's size, which corner it sits in
 and how see-through it is (it becomes fully visible under the mouse).
 
+While she's hiding, water and stretch reminders arrive as system notifications. When a countdown or a
+task time comes, she either comes out and tells you (default) or stays hidden and only sends a
+notification: Settings → General → **Hide mode**.
+
 While left alone she lives her own life: plays, snacks, exercises, looks at her phone…
 Now and then she takes a break on her beanbag, and about half the time she falls asleep after it.
 She picks the next activity at random (never the same one twice in a row) and rests 1–3 minutes
@@ -240,9 +244,9 @@ off. A time without am/pm is a guess (for today, the next time it comes; "3h" on
 
 ## Countdowns
 
-Press **⏱️** in the chat box, then a quick length (5′ … 60′), or type what it is for and how long
-(`25` minutes, `1:30` minutes:seconds or `1:05:00`) and press **＋**. Several countdowns can run side
-by side; each shows the time left, a progress bar and when it ends. ✕ cancels one.
+Press **⏱️** in the chat box. Pick a quick length (5′ … 60′), use **−** / **＋**, or type one
+(`25` minutes, `1:30` minutes:seconds or `1:05:00`), add what it is for if you like, then press
+**▶ Start**. Several countdowns can run side by side; each shows the time left, a progress bar and when it ends. ✕ cancels one.
 
 When a countdown ends, Hina tells you (waking up if she was napping) and your system shows a
 notification, even if the chat box is closed. You can also ask in the chat: "set a 30-minute timer

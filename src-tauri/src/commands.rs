@@ -397,6 +397,12 @@ pub fn chat_log_said(app: AppHandle, text: String, notify: bool) {
     }
 }
 
+/// A system notification with words from the pet window (reminders while she hides).
+#[tauri::command]
+pub fn notify_user(app: AppHandle, text: String) {
+    scheduler::notify(&app, "Hina", &text);
+}
+
 /// 🧹 New conversation: the log keeps the old one.
 #[tauri::command]
 pub fn chat_reset(app: AppHandle) {

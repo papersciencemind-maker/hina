@@ -39,7 +39,7 @@ export function parseLength(text: string): number | null {
 export function TimerPanel({ lang }: { lang: string }) {
   const [timers, setTimers] = useState<Timer[]>([]);
   const [label, setLabel] = useState("");
-  const [length, setLength] = useState("");
+  const [length, setLength] = useState("10:00");
   const [now, setNow] = useState(Date.now());
   const [error, setError] = useState<string | null>(null);
 
@@ -55,16 +55,64 @@ export function TimerPanel({ lang }: { lang: string }) {
     setError(null);
     return p.then(() => api.listTimers().then(setTimers)).catch((e) => setError(t(lang, "common.error", { msg: errorText(e) })));
   };
-  const start = (secs: number) => {
-    void run(api.startCountdown(secs, label.trim()).then(() => {
-      setLabel("");
-      setLength("");
-    }));
-  };
+  // Picking a length only sets it up; nothing runs until Start.
   const typed = parseLength(length);
+  const start = () => {
+    if (typed) void run(api.startCountdown(typed, label.trim()).then(() => setLabel("")));
+  };
+  const step = (dir: 1 | -1) => {
+    const mins = Math.floor((typed ?? 0) / 60);
+    setLength(hms(Math.min(24 * 60, Math.max(1, mins + dir)) * 60_000));
+  };
 
   return (
     <div className="timer-panel">
+      <form
+        className="timer-setup"
+        onSubmit={(e) => {
+          e.preventDefault();
+          start();
+        }}
+      >
+        <div className="timer-dial">
+          <button type="button" className="timer-step" title={t(lang, "timers.minus")} onClick={() => step(-1)}>
+            −
+          </button>
+          <input
+            className="timer-big"
+            value={length}
+            onChange={(e) => setLength(e.target.value.replace(/[^\d:]/g, ""))}
+            onFocus={(e) => e.target.select()}
+            onBlur={() => typed && setLength(hms(typed * 1000))}
+            aria-label={t(lang, "timers.lengthHint")}
+            title={t(lang, "timers.lengthHint")}
+            inputMode="numeric"
+          />
+          <button type="button" className="timer-step" title={t(lang, "timers.plus")} onClick={() => step(1)}>
+            ＋
+          </button>
+        </div>
+        <div className="timer-presets">
+          {PRESETS.map((m) => (
+            <button
+              type="button"
+              key={m}
+              className={typed === m * 60 ? "on" : ""}
+              aria-pressed={typed === m * 60}
+              onClick={() => setLength(hms(m * 60_000))}
+              title={t(lang, "timers.startPreset", { m })}
+            >
+              {m}′
+            </button>
+          ))}
+        </div>
+        <input className="timer-label" value={label} onChange={(e) => setLabel(e.target.value)} placeholder={t(lang, "timers.label")} />
+        <button type="submit" className="timer-start" disabled={!typed}>
+          ▶ {t(lang, "timers.add")}
+        </button>
+      </form>
+      {error && <div className="task-error">{error}</div>}
+
       <div className="timer-list">
         {countdowns.length === 0 && <div className="task-empty">{t(lang, "timers.empty")}</div>}
         {countdowns.map((x) => {
@@ -94,35 +142,6 @@ export function TimerPanel({ lang }: { lang: string }) {
           );
         })}
       </div>
-
-      <div className="timer-presets">
-        {PRESETS.map((m) => (
-          <button key={m} onClick={() => start(m * 60)} title={t(lang, "timers.startPreset", { m })}>
-            {m}′
-          </button>
-        ))}
-      </div>
-      <form
-        className="task-add"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (typed) start(typed);
-        }}
-      >
-        <input className="t-title" value={label} onChange={(e) => setLabel(e.target.value)} placeholder={t(lang, "timers.label")} />
-        <input
-          className="t-len"
-          value={length}
-          onChange={(e) => setLength(e.target.value.replace(/[^\d:]/g, ""))}
-          placeholder={t(lang, "timers.minutes")}
-          title={t(lang, "timers.lengthHint")}
-          inputMode="numeric"
-        />
-        <button type="submit" disabled={!typed} title={t(lang, "timers.add")}>
-          ＋
-        </button>
-      </form>
-      {error && <div className="task-error">{error}</div>}
       <div className="task-hint">{t(lang, "timers.hint")}</div>
     </div>
   );

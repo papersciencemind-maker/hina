@@ -178,6 +178,16 @@ pub fn notify(app: &AppHandle, title: &str, body: &str) {
     let _ = app.notification().builder().title(title).body(body).show();
 }
 
+/// A timer or task time: bring Hina out, unless she is hiding and the user asked for
+/// notifications only.
+fn alert_pet(app: &AppHandle) {
+    let st = state(app);
+    if st.peeking.load(std::sync::atomic::Ordering::SeqCst) && st.settings().hidden_alerts == "notify" {
+        return;
+    }
+    crate::window::show_pet(app);
+}
+
 /// Advance one health-reminder slot (`(next time, interval it was planned with)`).
 /// Returns `None` when the reminder is off, else whether it is due now. A due reminder,
 /// or a changed interval, plans the next one `minutes` from now.
@@ -243,7 +253,7 @@ pub fn spawn(app: AppHandle) {
                 due
             };
             for t in due {
-                crate::window::show_pet(&app);
+                alert_pet(&app);
                 let _ = app.emit("pet://alarm", &t);
                 notify(&app, "⏰ Hina", &alarm_text(&t));
             }
@@ -306,7 +316,7 @@ pub fn spawn(app: AppHandle) {
                 events
             };
             for e in events {
-                crate::window::show_pet(&app);
+                alert_pet(&app);
                 let body = match &e {
                     crate::tasks::TaskEvent::Start { title, .. } => format!("▶ {title}"),
                     crate::tasks::TaskEvent::Due { title } => format!("⏰ {title}"),
@@ -322,10 +332,11 @@ pub fn spawn(app: AppHandle) {
                 }
             }
 
-            // Health reminders: fixed intervals (e.g. what a doctor recommends). Skipped in DND
-            // and while hiding, then the next one is counted from now.
+            // Health reminders: fixed intervals (e.g. what a doctor recommends). Skipped in DND,
+            // then the next one is counted from now. While she hides, the pet window sends them
+            // as system notifications.
             let mut fired = false;
-            let pause = rhythm.dnd || st.peeking.load(std::sync::atomic::Ordering::SeqCst);
+            let pause = rhythm.dnd;
             for (kind, on, minutes, slot) in [
                 ("water", s.reminders && s.water_reminder, s.water_minutes, &mut next_water),
                 ("stretch", s.reminders && s.stretch_reminder, s.stretch_minutes, &mut next_stretch),

@@ -208,6 +208,14 @@ function General({ s, L, update }: { s: Settings; L: L; update: (p: Partial<Sett
         </select>
       </label>
       <label>
+        {L("general.hiddenAlerts")}
+        <select value={s.hiddenAlerts} onChange={(e) => update({ hiddenAlerts: e.target.value as Settings["hiddenAlerts"] })}>
+          <option value="popup">{L("general.hiddenPopup")}</option>
+          <option value="notify">{L("general.hiddenNotify")}</option>
+        </select>
+      </label>
+      <small>{L("general.hiddenAlertsHint")}</small>
+      <label>
         {L("general.hideOpacity")}: {Math.round(s.hideOpacity * 100)}%
         <input
           type="range"

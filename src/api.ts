@@ -59,6 +59,8 @@ export interface Settings {
   /** Hide mode: icon size in px, screen corner, and opacity (0.2–1). */
   hideIconSize: number;
   hideCorner: "top-left" | "top-right" | "bottom-left" | "bottom-right";
+  /** Timer / task time while hiding: come out, or only a system notification. */
+  hiddenAlerts: "popup" | "notify";
   hideOpacity: number;
   /** Read today's tasks when Hina is first opened each day. */
   agendaAtStart: boolean;
@@ -275,6 +277,7 @@ export const api = {
   openMemoryFolder: () => invoke("open_memory_folder"),
   quickNote: (text: string) => invoke<{ saved: boolean; eventAt: string | null; remindAt: string | null }>("quick_note", { text }),
   /** Log something Hina says without the AI (kept in the chat history). */
+  notifyUser: (text: string) => invoke("notify_user", { text }),
   chatSay: (text: string) => invoke("chat_say", { text }),
   updateCheck: () => invoke<UpdateInfo | null>("update_check"),
   /** Downloads, installs and restarts Hina (resolves only on failure). */

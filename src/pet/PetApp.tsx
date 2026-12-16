@@ -342,6 +342,11 @@ export default function PetApp() {
   };
 
   useEvent<string>("pet://reminder", (kind) => {
+    // Hiding: a system notification instead of a bubble.
+    if (peeking) {
+      void api.notifyUser(line(lang, persona, kind, { user }));
+      return;
+    }
     wakeForReminder();
     layer("reminder", `reminder_${kind}`, 20_000);
     say(kind, {}, 20_000);

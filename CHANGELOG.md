@@ -5,6 +5,14 @@ and versions follow [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
+## [0.2.0-beta.2] – 2026-12-16
+
+- Countdowns: clearer timer panel; pick a length, then press Start.
+- While Hina hides, water and stretch reminders arrive as system notifications, and you choose
+  whether a countdown or task time brings her out or only notifies (Settings → General).
+
+## [0.2.0-beta.1] – 2026-12-15
+
 - Updates: Hina checks GitHub for a new version (soon after opening, then daily), offers it once,
   and installs it and restarts by herself (Settings → General → Updates). Release builds are signed.
 - Built-in task detector: notices tasks in chat messages (English, Vietnamese with or without
